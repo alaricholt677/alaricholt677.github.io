@@ -301,10 +301,8 @@ fs: [
 ## 🟧 Planned
 - Local App Store  
 - Plugin API  
-- Custom themes gallery  
-- Win12 notifications  
+- Custom themes gallery
 - Lock screen  
-- Boot animation  
 - More AIM OS commands  
 
 ---

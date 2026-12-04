@@ -1,0 +1,3378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  >
+  <meta name="theme-color" content="#141b7a">
+
+  <title>Windows 12 Rediscovery 2026</title>
+
+  <style>
+    :root {
+      --a: #6d5cff;
+      --b: #141b7a;
+      --c: #06091f;
+      --fg: #ffffff;
+      --muted: rgba(255,255,255,.72);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background: #050716;
+      color: var(--fg);
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .background {
+      position: fixed;
+      inset: 0;
+      z-index: -5;
+      background:
+        radial-gradient(
+          circle at 50% 20%,
+          var(--a),
+          var(--b) 35%,
+          var(--c) 82%
+        );
+      transition: background 900ms ease;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .09;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .glass {
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,.15),
+          rgba(255,255,255,.05)
+        );
+      border: 1px solid rgba(255,255,255,.19);
+      box-shadow: 0 25px 80px rgba(0,0,0,.32);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: .24em;
+      font-size: .69rem;
+      font-weight: 950;
+      color: rgba(255,255,255,.66);
+    }
+
+    .lead,
+    .copy {
+      width: min(780px, 100%);
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(.95rem, 2.4vw, 1.35rem);
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,.23);
+      border-radius: 999px;
+      padding: .8rem 1.08rem;
+      background: rgba(255,255,255,.1);
+      color: white;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        background 180ms ease,
+        opacity 180ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,.2);
+    }
+
+    .btn.primary {
+      background: white;
+      color: #17155e;
+      padding: .96rem 1.35rem;
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    /* START PAGE */
+
+    #welcome {
+      min-height: 100svh;
+    }
+
+    .welcome-wrap {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 52px 16px 76px;
+      text-align: center;
+    }
+
+    .welcome-inner {
+      width: min(1000px, 100%);
+    }
+
+    .welcome-title {
+      margin: .55rem 0 1.1rem;
+      font-size: clamp(3rem, 10vw, 8rem);
+      line-height: .82;
+      letter-spacing: -.075em;
+      font-weight: 1000;
+      text-wrap: balance;
+    }
+
+    .start-actions {
+      display: flex;
+      justify-content: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 23px;
+    }
+
+    .preview {
+      width: min(760px, 100%);
+      margin: 23px auto 0;
+      padding: 15px;
+      border-radius: 25px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      text-align: left;
+    }
+
+    .preview-item {
+      padding: 13px;
+      border-radius: 17px;
+      background: rgba(0,0,0,.13);
+    }
+
+    .preview-item strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .preview-item small {
+      color: rgba(255,255,255,.62);
+    }
+
+    .season-message {
+      width: min(720px, 100%);
+      padding: 22px;
+      border-radius: 26px;
+      margin: 20px auto 0;
+    }
+
+    /* STORY */
+
+    #story {
+      min-height: 100svh;
+      position: relative;
+    }
+
+    #threeHost {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    #threeHost canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .story-progress {
+      position: fixed;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      width: min(940px, calc(100% - 24px));
+      display: flex;
+      gap: 4px;
+    }
+
+    .progress-segment {
+      height: 3px;
+      flex: 1;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255,255,255,.18);
+    }
+
+    .progress-segment i {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: white;
+    }
+
+    .progress-segment.complete i {
+      width: 100%;
+    }
+
+    .progress-segment.current i {
+      animation: progressFill 12s linear forwards;
+    }
+
+    @keyframes progressFill {
+      to { width: 100%; }
+    }
+
+    .theme-button {
+      position: sticky;
+      float: right;
+      top: 16px;
+      z-index: 34;
+      margin: 17px 12px -65px 0;
+    }
+
+    .story-stage {
+      min-height: 100svh;
+      padding: 64px 14px 150px;
+    }
+
+    .story-slide {
+      width: min(1120px, 100%);
+      min-height: calc(100svh - 220px);
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .story-content {
+      width: 100%;
+      padding: 12px 0;
+    }
+
+    .story-content.enter {
+      animation: contentEnter .72s cubic-bezier(.15,.9,.2,1) both;
+    }
+
+    @keyframes contentEnter {
+      from {
+        opacity: 0;
+        transform: translateY(42px) scale(.94);
+        filter: blur(13px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+
+    .story-title {
+      margin: .4rem 0 .8rem;
+      font-size: clamp(2.4rem, min(11vw, 10vh), 7rem);
+      line-height: .84;
+      letter-spacing: -.07em;
+      font-weight: 1000;
+      text-wrap: balance;
+    }
+
+    .mega-number {
+      margin: .35rem 0 .75rem;
+      font-size: clamp(5rem, min(20vw, 20vh), 13rem);
+      line-height: .72;
+      letter-spacing: -.09em;
+      font-weight: 1000;
+    }
+
+    .stat-label {
+      font-size: clamp(2.6rem, 10vw, 6.8rem);
+      line-height: .88;
+      letter-spacing: -.065em;
+      font-weight: 1000;
+    }
+
+    .story-nav {
+      position: sticky;
+      bottom: 42px;
+      z-index: 32;
+      width: min(760px, calc(100% - 20px));
+      height: 58px;
+      margin: -112px auto 42px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,.28);
+      cursor: pointer;
+    }
+
+    .nav-dot.active {
+      width: 24px;
+      background: white;
+    }
+
+    /* TRANSITION */
+
+    .transition {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+      visibility: hidden;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .transition.running {
+      visibility: visible;
+    }
+
+    .transition-grid {
+      position: absolute;
+      inset: -12%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      transform: rotate(-7deg) scale(1.12);
+    }
+
+    .transition-tile {
+      border-radius: 14px;
+      background:
+        linear-gradient(145deg, var(--a), var(--b));
+      transform: translateY(120vh);
+      animation:
+        transitionRush .68s cubic-bezier(.15,.9,.2,1) forwards;
+      animation-delay: calc(var(--index) * 16ms);
+    }
+
+    .transition.leaving .transition-tile {
+      animation: transitionLeave .5s forwards;
+    }
+
+    @keyframes transitionRush {
+      to { transform: translateY(0); }
+    }
+
+    @keyframes transitionLeave {
+      to { transform: translateY(-120vh); }
+    }
+
+    .transition-word {
+      position: relative;
+      z-index: 2;
+      max-width: 86vw;
+      font-size: clamp(2rem, 10vw, 7.5rem);
+      line-height: .82;
+      letter-spacing: -.07em;
+      text-transform: uppercase;
+      text-align: center;
+      font-weight: 1000;
+      text-shadow: 0 15px 50px rgba(0,0,0,.65);
+      animation: wordHit .68s .12s both;
+    }
+
+    @keyframes wordHit {
+      from {
+        opacity: 0;
+        transform: scale(.62) rotate(-5deg);
+        filter: blur(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* SPUDZY RATING */
+
+    .rating-row {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .rating-chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.17);
+      background: rgba(255,255,255,.1);
+      font-weight: 1000;
+      animation: ratingEnter .64s both;
+      animation-delay: calc(var(--index) * 95ms);
+    }
+
+    .rating-chip.selected {
+      background: white;
+      color: #181451;
+      transform: scale(1.07);
+    }
+
+    @keyframes ratingEnter {
+      from {
+        opacity: 0;
+        transform: translateY(27px) rotate(5deg);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* FILE GRID */
+
+    .file-wrap {
+      position: relative;
+      width: min(980px, 100%);
+      margin: 18px auto 0;
+    }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 9px;
+    }
+
+    .file-card {
+      min-height: 98px;
+      padding: 13px;
+      border-radius: 19px;
+      text-align: left;
+      overflow: hidden;
+      position: relative;
+      transition:
+        transform 260ms ease,
+        filter 260ms ease,
+        box-shadow 260ms ease,
+        background 260ms ease;
+    }
+
+    .file-card b {
+      display: block;
+      font-size: .83rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-card small {
+      display: block;
+      color: rgba(255,255,255,.62);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      margin-top: 12px;
+      font-size: 1.18rem;
+      font-weight: 1000;
+    }
+
+    .file-card.illuminated {
+      filter: brightness(1.35) saturate(1.35);
+      box-shadow:
+        0 0 0 2px rgba(186,245,255,.62),
+        0 0 34px rgba(88,221,255,.52);
+      background: rgba(217,250,255,.15);
+      transform: scale(1.035);
+    }
+
+    /* REAL MAGNIFYING GLASS */
+
+    .magnifier {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      transform-origin: center;
+      will-change: transform, left, top;
+      z-index: 10;
+
+      background:
+        radial-gradient(
+          circle at 34% 26%,
+          rgba(255,255,255,.44) 0 3%,
+          rgba(223,252,255,.22) 5%,
+          rgba(141,223,255,.13) 21%,
+          rgba(8,21,42,.08) 58%,
+          rgba(255,255,255,.14) 73%,
+          rgba(138,223,255,.32) 78%,
+          rgba(234,255,255,.8) 82%,
+          #101927 86%,
+          #02040a 92%
+        );
+
+      box-shadow:
+        inset 0 0 18px rgba(255,255,255,.53),
+        inset 10px 8px 22px rgba(142,232,255,.27),
+        inset -12px -10px 28px rgba(6,20,38,.62),
+        0 0 0 5px #9ca9b8,
+        0 0 0 9px #202a35,
+        0 22px 55px rgba(0,0,0,.68);
+
+      backdrop-filter:
+        blur(.7px)
+        brightness(1.34)
+        saturate(1.6)
+        contrast(1.12);
+
+      -webkit-backdrop-filter:
+        blur(.7px)
+        brightness(1.34)
+        saturate(1.6)
+        contrast(1.12);
+    }
+
+    .magnifier::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 92px;
+      height: 20px;
+      right: -78px;
+      bottom: -29px;
+      border-radius: 14px;
+      background:
+        linear-gradient(
+          180deg,
+          #9aa9b9,
+          #293541 35%,
+          #05090e 70%,
+          #1b2630
+        );
+      box-shadow:
+        inset 0 3px 4px rgba(255,255,255,.32),
+        0 12px 24px rgba(0,0,0,.58);
+      transform: rotate(43deg);
+      transform-origin: left center;
+      transition:
+        transform 180ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .magnifier.bending::after {
+      transform:
+        rotate(58deg)
+        scaleX(.72)
+        skewX(-12deg);
+    }
+
+    .lens-viewport {
+      position: absolute;
+      inset: 9px;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: 50%;
+      pointer-events: none;
+      background: rgba(7,16,27,.13);
+      transform: translateZ(0);
+    }
+
+    .lens-sample {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .lens-sample .file-card {
+      transition: none !important;
+      box-shadow: none !important;
+    }
+
+    .lens-sample .file-card.illuminated {
+      filter: none !important;
+      transform: none !important;
+    }
+
+    .lens-light {
+      position: absolute;
+      inset: 9px;
+      z-index: 2;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          circle at 42% 42%,
+          rgba(239,255,255,.18) 0 32%,
+          rgba(140,233,255,.14) 52%,
+          transparent 72%
+        );
+      mix-blend-mode: screen;
+    }
+
+    .lens-caustic {
+      position: absolute;
+      inset: 14px;
+      z-index: 3;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        conic-gradient(
+          from 25deg,
+          transparent,
+          rgba(189,246,255,.27),
+          transparent 24%,
+          rgba(255,255,255,.33) 32%,
+          transparent 50%,
+          rgba(100,219,255,.21) 68%,
+          transparent 82%
+        );
+      filter: blur(2px);
+      animation: causticSpin 4s linear infinite;
+    }
+
+    @keyframes causticSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .magnifier.polluted .lens-viewport {
+      filter:
+        sepia(.4)
+        saturate(.75)
+        contrast(1.08);
+    }
+
+    /* TOP LISTS */
+
+    .top-list {
+      width: min(760px, 100%);
+      display: grid;
+      gap: 8px;
+      margin: 18px auto 0;
+      text-align: left;
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 18px;
+    }
+
+    .top-rank {
+      font-weight: 1000;
+      color: rgba(255,255,255,.53);
+    }
+
+    .top-row strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .top-row small {
+      color: rgba(255,255,255,.64);
+    }
+
+    /* OS PAGES */
+
+    .os-card {
+      width: min(900px, 100%);
+      margin: 20px auto 0;
+      padding: clamp(18px, 4vw, 34px);
+      border-radius: 34px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .os-card::before {
+      content: "";
+      position: absolute;
+      right: -100px;
+      top: -110px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: var(--a);
+      opacity: .2;
+      filter: blur(8px);
+    }
+
+    .os-page-number {
+      color: rgba(255,255,255,.63);
+      font-size: .72rem;
+      font-weight: 950;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .os-title {
+      margin: 8px 0 12px;
+      font-size: clamp(2rem, 7vw, 4.8rem);
+      line-height: .9;
+      letter-spacing: -.06em;
+      font-weight: 1000;
+    }
+
+    .os-copy {
+      max-width: 720px;
+      color: rgba(255,255,255,.76);
+      line-height: 1.55;
+    }
+
+    .os-metrics {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .os-metric {
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      background: rgba(0,0,0,.13);
+    }
+
+    .os-metric b {
+      display: block;
+      font-size: clamp(1.3rem,4vw,2.4rem);
+      letter-spacing: -.04em;
+    }
+
+    .os-metric small {
+      color: rgba(255,255,255,.62);
+    }
+
+    .os-art {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .os-art i {
+      display: block;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg,var(--a),var(--b));
+      box-shadow: 0 12px 30px rgba(0,0,0,.26);
+      animation: osFloat 3s ease-in-out infinite;
+      animation-delay: calc(var(--index) * 180ms);
+    }
+
+    @keyframes osFloat {
+      50% {
+        transform: translateY(-10px) rotate(6deg);
+      }
+    }
+
+    /* FINAL CARD */
+
+    .swipe-zone {
+      width: min(720px, 92vw);
+      margin: 20px auto 0;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .share-card {
+      padding: 28px;
+      border-radius: 34px;
+      text-align: left;
+      transform: rotate(-1deg);
+      transition: transform 230ms ease;
+    }
+
+    .share-card h2 {
+      margin: 8px 0;
+      font-size: clamp(2.5rem,7vw,5rem);
+      line-height: .88;
+      letter-spacing: -.06em;
+      font-weight: 1000;
+    }
+
+    .share-stats {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 9px;
+    }
+
+    .share-stat {
+      padding: 13px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.14);
+    }
+
+    .share-stat b {
+      display: block;
+      font-size: 1.72rem;
+    }
+
+    .share-feedback {
+      min-height: 1.2em;
+      margin-top: 10px;
+      color: rgba(255,255,255,.68);
+      font-size: .8rem;
+    }
+
+    .share-link {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 14px;
+      background: rgba(0,0,0,.24);
+      color: white;
+      font:
+        600 .72rem/1.35
+        ui-monospace,
+        monospace;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    /* SAVE MENU */
+
+    .save-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(3,6,23,.78);
+      backdrop-filter: blur(24px);
+    }
+
+    .save-panel {
+      width: min(620px,100%);
+      padding: 22px;
+      border-radius: 28px;
+    }
+
+    .save-panel h2 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -.05em;
+      font-weight: 1000;
+    }
+
+    .save-options {
+      display: grid;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .save-options button {
+      text-align: left;
+    }
+
+    .save-note {
+      margin-top: 12px;
+      color: rgba(255,255,255,.64);
+      font-size: .78rem;
+      line-height: 1.45;
+    }
+
+    /* FOOTER */
+
+    .footer {
+      position: relative;
+      z-index: 40;
+      min-height: 34px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(3,6,23,.79);
+      border-top: 1px solid rgba(255,255,255,.13);
+      backdrop-filter: blur(18px);
+      color: rgba(255,255,255,.68);
+      font-size: .7rem;
+    }
+
+    .footer a {
+      color: white;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .welcome-wrap {
+        display: block;
+        padding: 48px 13px 76px;
+      }
+
+      .welcome-title {
+        font-size: 15vw;
+      }
+
+      .preview {
+        grid-template-columns: 1fr;
+      }
+
+      .story-stage {
+        padding: 58px 10px 140px;
+      }
+
+      .story-slide {
+        min-height: calc(100svh - 205px);
+        align-items: flex-start;
+      }
+
+      .story-content {
+        padding-top: 20px;
+      }
+
+      .file-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+
+      .file-card {
+        min-height: 88px;
+      }
+
+      .os-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .os-art i {
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+      }
+
+      .top-row {
+        grid-template-columns: 32px 1fr;
+      }
+
+      .top-row small {
+        display: none;
+      }
+
+      .footer {
+        font-size: .62rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background"></div>
+  <div class="noise"></div>
+
+  <section id="welcome">
+    <main class="welcome-wrap">
+      <div class="welcome-inner">
+        <div class="eyebrow">Your 2026 site story</div>
+
+        <h1 class="welcome-title">
+          WINDOWS 12<br>
+          REDISCOVERY!
+        </h1>
+
+        <p class="lead">
+          Spudzy went wild. Your files multiplied. Your themes became
+          EPICA. Let’s see what you actually made this year.
+        </p>
+
+        <section id="seasonMessage" class="season-message glass hidden">
+          <div style="font-size:3rem">🗓️</div>
+          <h2>Sorry, it’s not time to wrap up the year.</h2>
+          <p class="copy">
+            We’re still collecting info here. Come back in December.
+          </p>
+        </section>
+
+        <div class="start-actions">
+          <button id="startButton" class="btn primary" type="button">
+            Let’s get started with!!! →
+          </button>
+
+          <button id="skipButton" class="btn" type="button">
+            Skip entirely
+          </button>
+
+          <button id="saveButton" class="btn" type="button">
+            Save wrap-up file
+          </button>
+        </div>
+
+        <section class="preview glass">
+          <div class="preview-item">
+            <strong id="previewSpudzy">0</strong>
+            <small>Spudzy moments</small>
+          </div>
+
+          <div class="preview-item">
+            <strong id="previewFiles">0</strong>
+            <small>Windows 12 files</small>
+          </div>
+
+          <div class="preview-item">
+            <strong id="previewArt">0</strong>
+            <small>Creative works</small>
+          </div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <section id="story" class="hidden">
+    <div id="progressBar" class="story-progress"></div>
+    <div id="threeHost"></div>
+
+    <button id="themeButton" class="btn theme-button" type="button">
+      Change vibe
+    </button>
+
+    <main class="story-stage">
+      <article id="slide" class="story-slide"></article>
+    </main>
+
+    <nav class="story-nav glass" aria-label="Wrap-up navigation">
+      <button id="previousButton" class="btn" type="button">←</button>
+      <div id="navigationDots" class="nav-dots"></div>
+      <button id="nextButton" class="btn" type="button">→</button>
+    </nav>
+
+    <div id="transition" class="transition" aria-hidden="true">
+      <div id="transitionGrid" class="transition-grid"></div>
+      <b id="transitionWord" class="transition-word"></b>
+    </div>
+  </section>
+
+  <section id="saveMenu" class="save-menu hidden">
+    <div class="save-panel glass">
+      <h2>Save your wrap-up</h2>
+
+      <p class="copy" style="text-align:left;margin-top:8px">
+        Choose the best method available in this Chromium browser.
+      </p>
+
+      <div class="save-options">
+        <button id="savePickerButton" class="btn primary" type="button">
+          Choose location with Save As
+        </button>
+
+        <button id="downloadButton" class="btn" type="button">
+          Download to browser Downloads
+        </button>
+
+        <button id="openFileButton" class="btn" type="button">
+          Open generated file in a new tab
+        </button>
+
+        <button id="closeSaveButton" class="btn" type="button">
+          Cancel
+        </button>
+      </div>
+
+      <p id="saveNote" class="save-note"></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>&copy; alaricholt677 · MIT</span>
+    <span>•</span>
+    <a href="../index.html">Home</a>
+    <span>•</span>
+    <a href="../AiUsageForSite/index.html">AI Coder FAQ</a>
+    <span>•</span>
+    <a href="../setup/">Setup Before Win12 Use</a>
+  </footer>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+    const $ = selector => document.querySelector(selector);
+
+    function readJSON(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function asArray(value) {
+      return Array.isArray(value) ? value : [];
+    }
+
+    function asObject(value) {
+      return value &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+          ? value
+          : {};
+    }
+
+    function byteSize(value) {
+      return new Blob([String(value ?? "")]).size;
+    }
+
+    function formatBytes(value) {
+      if (value < 1024) return `${value} B`;
+      return `${(value / 1024).toFixed(1)} KB`;
+    }
+
+    function createElement(tag, className = "", text) {
+      const element = document.createElement(tag);
+
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+
+      return element;
+    }
+
+    const KEYS = {
+      conversations: "spudzy_conversations_v2",
+      images: "spudzy_sanctum_history_github_pages",
+      video: "spudzy_everything_meta_v1",
+      music: "MUSICSPUDZY_ULTIMATE_V3",
+      chats: "spudzy_v9_chats",
+      assets: "spudzy_v9_assets",
+      wikiTheme: "irlWikiTheme",
+      windows12: "win12_aim_fs_state_exe_ctx_full_v3"
+    };
+
+    const data = {
+      conversations: asArray(readJSON(KEYS.conversations, [])),
+      images: asArray(readJSON(KEYS.images, [])),
+      video: readJSON(KEYS.video, {}),
+      music: asObject(readJSON(KEYS.music, {})),
+      chats: asArray(readJSON(KEYS.chats, [])),
+      assets: asArray(readJSON(KEYS.assets, [])),
+      wikiTheme: localStorage.getItem(KEYS.wikiTheme),
+      windows12: asObject(readJSON(KEYS.windows12, {}))
+    };
+
+    const users = asArray(data.windows12.users);
+
+    const files = users.flatMap(user =>
+      asArray(user.fs)
+    );
+
+    const registryAssociations = users.flatMap(user =>
+      Object.entries(asObject(user.regAssociations)).map(
+        ([extension, application]) => ({
+          extension,
+          application,
+          user: user.name || "User"
+        })
+      )
+    );
+
+    const fileStatistics = files.map(file => ({
+      ...file,
+      bytes: byteSize(file.content || "")
+    }));
+
+    const largestFiles = [...fileStatistics]
+      .sort((a, b) => b.bytes - a.bytes)
+      .slice(0, 5);
+
+    const longestPaths = [...fileStatistics]
+      .sort(
+        (a, b) =>
+          String(b.path || "").length -
+          String(a.path || "").length
+      )
+      .slice(0, 5);
+
+    const largestAssociations = [...registryAssociations]
+      .sort(
+        (a, b) =>
+          (
+            b.extension.length +
+            String(b.application).length
+          ) -
+          (
+            a.extension.length +
+            String(a.application).length
+          )
+      )
+      .slice(0, 5);
+
+    function countCollection(value) {
+      if (Array.isArray(value)) return value.length;
+
+      if (value && typeof value === "object") {
+        return Object.keys(value).length;
+      }
+
+      return 0;
+    }
+
+    const videoCount = countCollection(data.video);
+    const musicCount = asArray(data.music.songs).length;
+    const imageCount = data.images.length;
+
+    const artWordCount = data.images.reduce((total, item) => {
+      const words = String(
+        item?.prompt ||
+        item?.text ||
+        item?.title ||
+        ""
+      )
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      return total + words.length;
+    }, 0);
+
+    const spudzyTotal =
+      data.conversations.length +
+      data.chats.length +
+      data.assets.length +
+      videoCount +
+      musicCount +
+      imageCount;
+
+    const themes = [
+      ["#6d5cff", "#141b7a", "#06091f"],
+      ["#ff3e86", "#8b104f", "#250617"],
+      ["#30d8c4", "#057a75", "#022a2b"],
+      ["#ffd84a", "#d26600", "#361a00"]
+    ];
+
+    let themeIndex = 0;
+    let currentPage = 0;
+    let pages = [];
+    let navigationLocked = false;
+    let threeState = null;
+    let lensAnimationFrame = 0;
+
+    function applyTheme(index) {
+      const selected = themes[index % themes.length];
+
+      document.documentElement.style.setProperty("--a", selected[0]);
+      document.documentElement.style.setProperty("--b", selected[1]);
+      document.documentElement.style.setProperty("--c", selected[2]);
+
+      if (threeState) {
+        threeState.core.material.color.set(selected[0]);
+
+        threeState.items.children.forEach((mesh, meshIndex) => {
+          mesh.material.color.set(
+            selected[meshIndex % 2]
+          );
+        });
+      }
+    }
+
+    function creatorRating() {
+      if (spudzyTotal >= 100) {
+        return "UNBELIEVABLY COMMON!";
+      }
+
+      if (spudzyTotal >= 50) {
+        return "EPICA";
+      }
+
+      if (spudzyTotal >= 20) {
+        return "UNBELIEVABLE";
+      }
+
+      if (spudzyTotal >= 5) {
+        return "UNHINGED";
+      }
+
+      return "BEAUTIFUL";
+    }
+
+    const moreOperatingSystems = [
+      {
+        name: "Win11 Ultimate Pro Max",
+        icon: "🪟",
+        href: "../moreOS/Win11.html",
+        possibleKeys: [
+          "win11",
+          "windows11",
+          "win11_state"
+        ]
+      },
+      {
+        name: "PlayStation 5 Simulator",
+        icon: "🎮",
+        href: "../moreOS/PS5.html",
+        possibleKeys: [
+          "ps5",
+          "playstation5",
+          "ps5_state"
+        ]
+      },
+      {
+        name: "macOS Simulator",
+        icon: "🍎",
+        href: "../moreOS/MacOs.html",
+        possibleKeys: [
+          "macos",
+          "mac_os",
+          "macos_state"
+        ]
+      }
+    ].map(system => ({
+      ...system,
+      savedState: system.possibleKeys
+        .map(key => localStorage.getItem(key))
+        .find(value => value !== null)
+    }));
+
+    function buildPages() {
+      const result = [];
+
+      result.push({
+        type: "intro",
+        transition: "LET’S GET STARTED WITH!!!",
+        title: "SPUDZY",
+        body:
+          "The common one. The prototype. SPUDZY EPICA. " +
+          "Your creative potato multiverse gets the opening act.",
+        scene: "spudzy"
+      });
+
+      result.push({
+        type: "rating",
+        transition: "SPUDZY COMMON · PROTOTYPE · EPICA",
+        title: "Your stats are…",
+        ratings: [
+          "BEAUTIFUL",
+          "UNHINGED",
+          "EPICA",
+          "UNBELIEVABLE",
+          "UNBELIEVABLY COMMON!"
+        ],
+        selectedRating: creatorRating(),
+        body: `${spudzyTotal} Spudzy moments survived the chaos.`,
+        scene: "spudzy"
+      });
+
+      result.push({
+        type: "number",
+        transition: "SPUDZY VIDEO COUNT",
+        title: "WE GOT",
+        number: videoCount,
+        label: "videos!",
+        body:
+          "Frames, experiments, drafts, and generated chaos. " +
+          "The video corner showed up.",
+        scene: "video"
+      });
+
+      result.push({
+        type: "number",
+        transition: "SPUDZY MUSIC",
+        title: "I AM DEAF OF YOUR BEAUTIFUL MUSIC",
+        number: musicCount,
+        label: "songs!",
+        body:
+          "Your MusicSpudzy library is loud enough to get its own page.",
+        scene: "music"
+      });
+
+      result.push({
+        type: "number",
+        transition: "IMAGE SPUD",
+        title: "ABSOLUTE ART",
+        number: imageCount,
+        label: "images!",
+        body:
+          `That’s roughly ${artWordCount.toLocaleString()} ` +
+          "words of art direction.",
+        scene: "images"
+      });
+
+      result.push({
+        type: "intro",
+        transition: "IRL WIKI STATS",
+        title: "I CAN’T BELIEVE MY EYES",
+        body:
+          `You picked ${data.wikiTheme || "the default"} for the theme. ` +
+          "It’s so good. Change the vibe in the top-right and it " +
+          "applies here too.",
+        scene: "theme"
+      });
+
+      result.push({
+        type: "intro",
+        transition: "SYSTEM SWITCH",
+        title: "NOW TIME FOR YOUR WINDOWS 12 STATS!",
+        body:
+          `${users.length} profile${users.length === 1 ? "" : "s"}, ` +
+          `${files.length} files, and ` +
+          `${registryAssociations.length} registry associations.`,
+        scene: "windows"
+      });
+
+      result.push({
+        type: "fileScan",
+        transition: "MAGNIFYING YOUR FILESYSTEM",
+        title: "THE FILE GRID",
+        body:
+          "The glass scanner is hunting through your real " +
+          "Windows 12 AIM filesystem.",
+        files: fileStatistics.slice(0, 10),
+        scene: "files"
+      });
+
+      largestFiles.forEach((file, index) => {
+        result.push({
+          type: "fileWinner",
+          transition:
+            `BIGGEST FILE · ${index + 1} OF ${largestFiles.length}`,
+          title: file.name,
+          number: formatBytes(file.bytes),
+          body:
+            `${file.path} · ${file.ext || file.type || "file"}`,
+          scene: "files"
+        });
+      });
+
+      result.push({
+        type: "list",
+        transition: "WINDOWS 12 TOP FIVE",
+        title: "YOUR BIGGEST FILES OF THE YEAR",
+        items: largestFiles.map(file => ({
+          name: file.name,
+          value: formatBytes(file.bytes)
+        })),
+        scene: "files"
+      });
+
+      result.push({
+        type: "list",
+        transition: "REGISTRY SPOTLIGHT",
+        title: "YOUR LARGEST ASSOCIATIONS",
+        body:
+          "Ranked using the stored association labels because the " +
+          "registry is an application map rather than byte-sized hives.",
+        items: largestAssociations.map(item => ({
+          name: item.extension,
+          value: item.application
+        })),
+        scene: "registry"
+      });
+
+      result.push({
+        type: "list",
+        transition: "PATHFINDER",
+        title: "YOUR LONGEST PATHS",
+        items: longestPaths.map(file => ({
+          name: `${file.path}/${file.name}`,
+          value:
+            `${String(file.path || "").length} path characters`
+        })),
+        scene: "paths"
+      });
+
+      moreOperatingSystems.forEach((system, systemIndex) => {
+        let parsedState = null;
+
+        try {
+          parsedState = system.savedState
+            ? JSON.parse(system.savedState)
+            : null;
+        } catch {
+          parsedState = null;
+        }
+
+        const stateCount = Array.isArray(parsedState)
+          ? parsedState.length
+          : parsedState && typeof parsedState === "object"
+            ? Object.keys(parsedState).length
+            : 0;
+
+        const stateBytes = system.savedState
+          ? byteSize(system.savedState)
+          : 0;
+
+        const base = {
+          type: "osPage",
+          system,
+          scene: "operatingSystem"
+        };
+
+        result.push({
+          ...base,
+          transition: `${system.name} · PAGE 1 OF 5`,
+          title: `WELCOME BACK TO ${system.name.toUpperCase()}`,
+          pageNumber: "01 / 05",
+          body:
+            `This is the opening chapter for ${system.name}. ` +
+            "It is a full wrap-up page, not a tab.",
+          metrics: [
+            [system.icon, "System world"],
+            [system.savedState ? "FOUND" : "READY", "Year state"],
+            [systemIndex + 1, "More OS chapter"]
+          ]
+        });
+
+        result.push({
+          ...base,
+          transition: `${system.name} · PAGE 2 OF 5`,
+          title: "YOUR YEAR STATE",
+          pageNumber: "02 / 05",
+          body: system.savedState
+            ? `A planned state exists with ${stateCount} top-level ` +
+              `detail${stateCount === 1 ? "" : "s"} and ` +
+              `${formatBytes(stateBytes)} of recap data.`
+            : "No documented year state exists yet, so this page " +
+              "celebrates the simulator without inventing activity.",
+          metrics: [
+            [
+              system.savedState ? "YES" : "NOT YET",
+              "State detected"
+            ],
+            [stateCount, "Top-level details"],
+            [formatBytes(stateBytes), "State size"]
+          ]
+        });
+
+        result.push({
+          ...base,
+          transition: `${system.name} · PAGE 3 OF 5`,
+          title: "YOUR CUSTOMIZATION ERA",
+          pageNumber: "03 / 05",
+          body: system.savedState
+            ? "The simulator has a real saved state ready for future " +
+              "theme, appearance, preference, and profile breakdowns."
+            : "Customization statistics unlock when this simulator " +
+              "writes a documented planned state.",
+          metrics: [
+            [
+              system.savedState ? "ACTIVE" : "WAITING",
+              "Customization"
+            ],
+            ["PRIVATE", "Your data"],
+            ["0", "Invented stats"]
+          ]
+        });
+
+        result.push({
+          ...base,
+          transition: `${system.name} · PAGE 4 OF 5`,
+          title: "THE HIGHLIGHT REEL",
+          pageNumber: "04 / 05",
+          body: system.savedState
+            ? "This system showed enough presence to enter your " +
+              "rediscovery. Unsupported rankings are left out."
+            : "The simulator exists in your OS collection. Use it " +
+              "during the year to power a real highlight reel.",
+          metrics: [
+            [system.icon, "Featured system"],
+            [
+              system.savedState ? "READY" : "BUILDING",
+              "Highlights"
+            ],
+            ["REAL", "Story mode"]
+          ]
+        });
+
+        result.push({
+          ...base,
+          transition: `${system.name} · PAGE 5 OF 5`,
+          title: "GO BACK IN",
+          pageNumber: "05 / 05",
+          body:
+            `Your ${system.name} chapter ends with a doorway back ` +
+            "into the simulator. The next wrap-up can only get bigger.",
+          metrics: [
+            ["OPEN", "Simulator"],
+            ["NEXT", "Create activity"],
+            ["2027", "Future recap"]
+          ],
+          launch: true
+        });
+      });
+
+      result.push({
+        type: "final",
+        transition: "YOUR 2026 CARD",
+        title: "YOU BUILT A WHOLE MULTIVERSE",
+        body:
+          "Swipe the card. Copy the recap link. Save the image. " +
+          "Then go make next year even more unhinged.",
+        scene: "final"
+      });
+
+      return result;
+    }
+
+    function renderCurrentPage() {
+      cancelAnimationFrame(lensAnimationFrame);
+
+      const page = pages[currentPage];
+      const root = $("#slide");
+
+      root.replaceChildren();
+
+      const content = createElement(
+        "div",
+        "story-content enter"
+      );
+
+      content.append(
+        createElement("div", "eyebrow", page.transition)
+      );
+
+      if (page.type === "number") {
+        content.append(
+          createElement("h1", "story-title", page.title),
+          createElement(
+            "div",
+            "mega-number",
+            String(page.number)
+          ),
+          createElement("div", "stat-label", page.label),
+          createElement("p", "copy", page.body)
+        );
+      }
+
+      else if (page.type === "rating") {
+        content.append(
+          createElement("h1", "story-title", page.title)
+        );
+
+        const row = createElement("div", "rating-row");
+
+        page.ratings.forEach((rating, index) => {
+          const chip = createElement(
+            "div",
+            "rating-chip" +
+              (
+                rating === page.selectedRating
+                  ? " selected"
+                  : ""
+              ),
+            rating
+          );
+
+          chip.style.setProperty("--index", index);
+          row.append(chip);
+        });
+
+        content.append(
+          row,
+          createElement("p", "copy", page.body)
+        );
+      }
+
+      else if (page.type === "fileScan") {
+        content.append(
+          createElement("h1", "story-title", page.title),
+          createElement("p", "copy", page.body)
+        );
+
+        const wrap = createElement("div", "file-wrap");
+        const grid = createElement("div", "file-grid");
+
+        page.files.forEach(file => {
+          const card = createElement(
+            "div",
+            "file-card glass"
+          );
+
+          card.append(
+            createElement("b", "", file.name),
+            createElement("small", "", file.path),
+            createElement(
+              "div",
+              "file-size",
+              formatBytes(file.bytes)
+            )
+          );
+
+          grid.append(card);
+        });
+
+        const magnifier = createElement(
+          "div",
+          "magnifier"
+        );
+
+        const lensViewport = createElement(
+          "div",
+          "lens-viewport"
+        );
+
+        const sample = grid.cloneNode(true);
+        sample.classList.add("lens-sample");
+        sample.setAttribute("aria-hidden", "true");
+
+        lensViewport.append(sample);
+
+        magnifier.append(
+          lensViewport,
+          createElement("div", "lens-light"),
+          createElement("div", "lens-caustic")
+        );
+
+        wrap.append(grid, magnifier);
+        content.append(wrap);
+
+        requestAnimationFrame(() => {
+          startLensPhysics(
+            wrap,
+            magnifier,
+            grid,
+            sample
+          );
+        });
+      }
+
+      else if (page.type === "fileWinner") {
+        content.append(
+          createElement("h1", "story-title", page.title),
+          createElement(
+            "div",
+            "mega-number",
+            page.number
+          ),
+          createElement("p", "copy", page.body)
+        );
+      }
+
+      else if (page.type === "list") {
+        content.append(
+          createElement("h1", "story-title", page.title)
+        );
+
+        if (page.body) {
+          content.append(
+            createElement("p", "copy", page.body)
+          );
+        }
+
+        const list = createElement("div", "top-list");
+
+        page.items.forEach((item, index) => {
+          const row = createElement(
+            "div",
+            "top-row glass"
+          );
+
+          row.append(
+            createElement(
+              "div",
+              "top-rank",
+              String(index + 1).padStart(2, "0")
+            ),
+            createElement("strong", "", item.name),
+            createElement("small", "", item.value)
+          );
+
+          list.append(row);
+        });
+
+        content.append(list);
+      }
+
+      else if (page.type === "osPage") {
+        content.append(
+          createElement("h1", "story-title", page.title)
+        );
+
+        const card = createElement(
+          "section",
+          "os-card glass"
+        );
+
+        card.append(
+          createElement(
+            "div",
+            "os-page-number",
+            page.pageNumber
+          ),
+          createElement(
+            "h2",
+            "os-title",
+            page.title
+          ),
+          createElement(
+            "p",
+            "os-copy",
+            page.body
+          )
+        );
+
+        const metrics = createElement(
+          "div",
+          "os-metrics"
+        );
+
+        page.metrics.forEach(metric => {
+          const metricCard = createElement(
+            "div",
+            "os-metric"
+          );
+
+          metricCard.append(
+            createElement("b", "", String(metric[0])),
+            createElement("small", "", metric[1])
+          );
+
+          metrics.append(metricCard);
+        });
+
+        card.append(metrics);
+
+        const art = createElement("div", "os-art");
+
+        for (let index = 0; index < 7; index++) {
+          const square = createElement("i");
+          square.style.setProperty("--index", index);
+          art.append(square);
+        }
+
+        card.append(art);
+
+        if (page.launch) {
+          const launch = createElement(
+            "a",
+            "btn primary"
+          );
+
+          launch.href = page.system.href;
+          launch.textContent =
+            `Open ${page.system.name} →`;
+
+          card.append(launch);
+        }
+
+        content.append(card);
+      }
+
+      else if (page.type === "final") {
+        content.append(
+          createElement("h1", "story-title", page.title),
+          createElement("p", "copy", page.body)
+        );
+
+        const swipeZone = createElement(
+          "div",
+          "swipe-zone"
+        );
+
+        const card = createElement(
+          "div",
+          "share-card glass"
+        );
+
+        card.append(
+          createElement(
+            "div",
+            "eyebrow",
+            "ALARICHOLT677 · 2026"
+          ),
+          createElement(
+            "h2",
+            "",
+            creatorRating()
+          )
+        );
+
+        const statistics = createElement(
+          "div",
+          "share-stats"
+        );
+
+        [
+          [spudzyTotal, "Spudzy moments"],
+          [musicCount, "songs"],
+          [imageCount, "images"],
+          [files.length, "Windows 12 files"]
+        ].forEach(([value, label]) => {
+          const statistic = createElement(
+            "div",
+            "share-stat"
+          );
+
+          statistic.append(
+            createElement("b", "", String(value)),
+            createElement("small", "", label)
+          );
+
+          statistics.append(statistic);
+        });
+
+        const copyButton = createElement(
+          "button",
+          "btn primary",
+          "Copy share link"
+        );
+
+        const imageButton = createElement(
+          "button",
+          "btn",
+          "Save card image"
+        );
+
+        const feedback = createElement(
+          "div",
+          "share-feedback",
+          "Copy the recap link or save the card image."
+        );
+
+        feedback.id = "shareFeedback";
+
+        const linkBox = createElement(
+          "div",
+          "share-link hidden"
+        );
+
+        linkBox.id = "shareLink";
+
+        copyButton.addEventListener("click", () => {
+          copyShareLink(copyButton);
+        });
+
+        imageButton.addEventListener("click", () => {
+          saveCardImage(imageButton);
+        });
+
+        card.append(
+          statistics,
+          copyButton,
+          imageButton,
+          feedback,
+          linkBox
+        );
+
+        swipeZone.append(card);
+        enableCardSwipe(swipeZone, card);
+        content.append(swipeZone);
+      }
+
+      else {
+        content.append(
+          createElement("h1", "story-title", page.title),
+          createElement("p", "copy", page.body)
+        );
+      }
+
+      root.append(content);
+
+      renderProgress();
+      renderNavigationDots();
+      updateThreeObjects(page.scene);
+
+      navigationLocked = false;
+    }
+
+    function renderProgress() {
+      const root = $("#progressBar");
+      root.replaceChildren();
+
+      const visibleSegments = Math.min(24, pages.length);
+      const bucket = Math.ceil(
+        pages.length / visibleSegments
+      );
+
+      for (
+        let index = 0;
+        index < visibleSegments;
+        index++
+      ) {
+        const segment = createElement(
+          "div",
+          "progress-segment"
+        );
+
+        const fill = createElement("i");
+
+        if (currentPage >= (index + 1) * bucket) {
+          segment.classList.add("complete");
+        }
+
+        else if (
+          currentPage >= index * bucket &&
+          currentPage < (index + 1) * bucket
+        ) {
+          segment.classList.add("current");
+        }
+
+        segment.append(fill);
+        root.append(segment);
+      }
+    }
+
+    function renderNavigationDots() {
+      const root = $("#navigationDots");
+      root.replaceChildren();
+
+      const count = Math.min(14, pages.length);
+
+      for (let index = 0; index < count; index++) {
+        const target = Math.round(
+          index * (pages.length - 1) /
+          Math.max(1, count - 1)
+        );
+
+        const dot = createElement(
+          "button",
+          "nav-dot" +
+            (
+              Math.abs(currentPage - target) <
+              Math.max(1, pages.length / count / 2)
+                ? " active"
+                : ""
+            )
+        );
+
+        dot.type = "button";
+        dot.addEventListener("click", () => {
+          goToPage(target);
+        });
+
+        root.append(dot);
+      }
+    }
+
+    function runTransition(target, callback) {
+      const root = $("#transition");
+      const grid = $("#transitionGrid");
+      const word = $("#transitionWord");
+
+      grid.replaceChildren();
+
+      for (let index = 0; index < 42; index++) {
+        const tile = createElement(
+          "i",
+          "transition-tile"
+        );
+
+        tile.style.setProperty(
+          "--index",
+          index % 14
+        );
+
+        grid.append(tile);
+      }
+
+      word.textContent = pages[target].transition;
+
+      root.classList.remove("leaving");
+      root.classList.add("running");
+
+      setTimeout(callback, 610);
+
+      setTimeout(() => {
+        root.classList.add("leaving");
+      }, 760);
+
+      setTimeout(() => {
+        root.classList.remove("running", "leaving");
+      }, 1320);
+    }
+
+    function goToPage(target) {
+      if (navigationLocked) return;
+
+      const clamped = Math.max(
+        0,
+        Math.min(pages.length - 1, target)
+      );
+
+      if (clamped === currentPage) return;
+
+      navigationLocked = true;
+
+      runTransition(clamped, () => {
+        currentPage = clamped;
+        renderCurrentPage();
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
+      });
+    }
+
+    function startLensPhysics(
+      wrap,
+      lens,
+      grid,
+      sample
+    ) {
+      cancelAnimationFrame(lensAnimationFrame);
+
+      const cards = [...grid.children];
+
+      if (!cards.length) return;
+
+      const startedAt = performance.now();
+      let previousHighlighted = -1;
+
+      function frame(now) {
+        if (!lens.isConnected) return;
+
+        const time = (now - startedAt) / 1000;
+
+        const maxX = Math.max(
+          1,
+          wrap.clientWidth -
+          lens.offsetWidth -
+          8
+        );
+
+        const maxY = Math.max(
+          1,
+          wrap.clientHeight -
+          lens.offsetHeight -
+          8
+        );
+
+        const phase = time * .62;
+
+        const x =
+          (Math.sin(phase) * .5 + .5) *
+          maxX;
+
+        const y =
+          (
+            Math.sin(
+              phase * 1.73 + .8
+            ) * .5 + .5
+          ) * maxY;
+
+        const bend = Math.sin(time * 2.7);
+
+        const pollution =
+          Math.sin(time * .37) > .66;
+
+        const zoom =
+          1.48 +
+          Math.sin(time * .7) * .07;
+
+        lens.style.left = `${x}px`;
+        lens.style.top = `${y}px`;
+
+        lens.style.transform = `
+          perspective(700px)
+          rotateX(${Math.sin(time * 1.4) * 7}deg)
+          rotateY(${bend * 12}deg)
+          scale(${1.02 + Math.sin(time * 2) * .035})
+        `;
+
+        lens.classList.toggle(
+          "bending",
+          bend > .55
+        );
+
+        lens.classList.toggle(
+          "polluted",
+          pollution
+        );
+
+        const wrapRectangle =
+          wrap.getBoundingClientRect();
+
+        const lensRectangle =
+          lens.getBoundingClientRect();
+
+        const lensCenterX =
+          lensRectangle.left +
+          lensRectangle.width / 2;
+
+        const lensCenterY =
+          lensRectangle.top +
+          lensRectangle.height / 2;
+
+        const localX =
+          lensCenterX - wrapRectangle.left;
+
+        const localY =
+          lensCenterY - wrapRectangle.top;
+
+        const gridStyle = getComputedStyle(grid);
+
+        sample.style.width =
+          `${grid.offsetWidth}px`;
+
+        sample.style.gridTemplateColumns =
+          gridStyle.gridTemplateColumns;
+
+        sample.style.gap =
+          gridStyle.gap;
+
+        sample.style.transform = `
+          translate(
+            ${lens.offsetWidth / 2 - localX * zoom}px,
+            ${lens.offsetHeight / 2 - localY * zoom}px
+          )
+          scale(${zoom})
+        `;
+
+        let selectedIndex = -1;
+        let bestDistance = Infinity;
+
+        cards.forEach((card, index) => {
+          const rectangle =
+            card.getBoundingClientRect();
+
+          const dx =
+            lensCenterX -
+            (
+              rectangle.left +
+              rectangle.width / 2
+            );
+
+          const dy =
+            lensCenterY -
+            (
+              rectangle.top +
+              rectangle.height / 2
+            );
+
+          const distance =
+            dx * dx + dy * dy;
+
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            selectedIndex = index;
+          }
+        });
+
+        if (
+          selectedIndex !==
+          previousHighlighted
+        ) {
+          cards.forEach((card, index) => {
+            card.classList.toggle(
+              "illuminated",
+              index === selectedIndex
+            );
+          });
+
+          previousHighlighted =
+            selectedIndex;
+        }
+
+        lensAnimationFrame =
+          requestAnimationFrame(frame);
+      }
+
+      lensAnimationFrame =
+        requestAnimationFrame(frame);
+    }
+
+    function initializeThree() {
+      if (threeState) return;
+
+      const host = $("#threeHost");
+      const scene = new THREE.Scene();
+
+      const camera =
+        new THREE.PerspectiveCamera(
+          52,
+          innerWidth / innerHeight,
+          .1,
+          100
+        );
+
+      camera.position.z = 8;
+
+      const renderer =
+        new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance"
+        });
+
+      renderer.setPixelRatio(
+        Math.min(devicePixelRatio, 2)
+      );
+
+      renderer.setSize(
+        innerWidth,
+        innerHeight
+      );
+
+      host.append(renderer.domElement);
+
+      const core =
+        new THREE.Mesh(
+          new THREE.TorusKnotGeometry(
+            1.15,
+            .28,
+            150,
+            20
+          ),
+          new THREE.MeshBasicMaterial({
+            color: themes[0][0],
+            wireframe: true,
+            transparent: true,
+            opacity: .17
+          })
+        );
+
+      scene.add(core);
+
+      const items = new THREE.Group();
+      scene.add(items);
+
+      const particlePositions = [];
+
+      for (let index = 0; index < 650; index++) {
+        particlePositions.push(
+          (Math.random() - .5) * 17,
+          (Math.random() - .5) * 10,
+          (Math.random() - .5) * 7
+        );
+      }
+
+      const particleGeometry =
+        new THREE.BufferGeometry();
+
+      particleGeometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(
+          particlePositions,
+          3
+        )
+      );
+
+      scene.add(
+        new THREE.Points(
+          particleGeometry,
+          new THREE.PointsMaterial({
+            color: "#ffffff",
+            size: .018,
+            transparent: true,
+            opacity: .25
+          })
+        )
+      );
+
+      function animationFrame(time) {
+        core.rotation.x = time * .0001;
+        core.rotation.y = time * .00016;
+
+        items.children.forEach(
+          (mesh, index) => {
+            const state = mesh.userData;
+
+            state.progress = Math.min(
+              1,
+              state.progress + .035
+            );
+
+            const eased =
+              1 -
+              Math.pow(
+                1 - state.progress,
+                3
+              );
+
+            mesh.position.y =
+              state.startY +
+              (
+                state.targetY -
+                state.startY
+              ) * eased;
+
+            if (state.progress === 1) {
+              mesh.position.y +=
+                Math.sin(
+                  time * .002 + index
+                ) * .1;
+            }
+
+            mesh.rotation.y += .015;
+            mesh.rotation.x += .006;
+          }
+        );
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animationFrame);
+      }
+
+      requestAnimationFrame(animationFrame);
+
+      addEventListener("resize", () => {
+        camera.aspect =
+          innerWidth / innerHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+          innerWidth,
+          innerHeight
+        );
+      });
+
+      threeState = {
+        scene,
+        camera,
+        renderer,
+        core,
+        items
+      };
+    }
+
+    function updateThreeObjects(sceneType) {
+      if (!threeState) return;
+
+      const group = threeState.items;
+
+      while (group.children.length) {
+        const mesh = group.children.pop();
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+
+      const itemCount = Math.min(
+        12,
+        Math.max(
+          5,
+          sceneType === "files"
+            ? files.length
+            : sceneType === "music"
+              ? musicCount
+              : sceneType === "images"
+                ? imageCount
+                : 7
+        )
+      );
+
+      const colors = themes[themeIndex];
+
+      for (let index = 0; index < itemCount; index++) {
+        let geometry;
+
+        if (sceneType === "music") {
+          geometry =
+            new THREE.CylinderGeometry(
+              .42,
+              .42,
+              .09,
+              32
+            );
+        }
+
+        else if (
+          sceneType === "files" ||
+          sceneType === "paths" ||
+          sceneType === "registry" ||
+          sceneType === "windows"
+        ) {
+          geometry =
+            new THREE.BoxGeometry(
+              .62,
+              .42,
+              .18
+            );
+        }
+
+        else if (sceneType === "video") {
+          geometry =
+            new THREE.OctahedronGeometry(.4);
+        }
+
+        else if (sceneType === "images") {
+          geometry =
+            new THREE.PlaneGeometry(
+              .62,
+              .44
+            );
+        }
+
+        else if (sceneType === "theme") {
+          geometry =
+            new THREE.TorusGeometry(
+              .35,
+              .1,
+              12,
+              28
+            );
+        }
+
+        else if (sceneType === "spudzy") {
+          geometry =
+            new THREE.SphereGeometry(
+              .38,
+              8,
+              6
+            );
+        }
+
+        else {
+          geometry =
+            new THREE.DodecahedronGeometry(.37);
+        }
+
+        const mesh =
+          new THREE.Mesh(
+            geometry,
+            new THREE.MeshPhysicalMaterial({
+              color:
+                index % 2
+                  ? colors[0]
+                  : colors[1],
+              metalness: .2,
+              roughness: .3,
+              transparent: true,
+              opacity: .76,
+              emissive: colors[2],
+              emissiveIntensity: .18
+            })
+          );
+
+        mesh.position.x =
+          (
+            index % 2
+              ? -1
+              : 1
+          ) *
+          (
+            2.5 +
+            (index % 3) * .65
+          );
+
+        mesh.position.z =
+          -1 -
+          (index % 4) * .35;
+
+        mesh.position.y =
+          -8 -
+          (index % 4);
+
+        mesh.userData = {
+          startY: mesh.position.y,
+          targetY:
+            -2.2 +
+            (index % 5) * 1.05,
+          progress: 0
+        };
+
+        mesh.rotation.z =
+          sceneType === "music"
+            ? Math.PI / 2
+            : (index % 4) * .12;
+
+        group.add(mesh);
+      }
+    }
+
+    function enableCardSwipe(zone, card) {
+      let startX = 0;
+      let distance = 0;
+
+      zone.addEventListener("pointerdown", event => {
+        startX = event.clientX;
+        zone.setPointerCapture(event.pointerId);
+      });
+
+      zone.addEventListener("pointermove", event => {
+        if (!startX) return;
+
+        distance =
+          event.clientX - startX;
+
+        card.style.transform = `
+          translateX(${distance * .2}px)
+          rotate(${distance * .025}deg)
+        `;
+      });
+
+      zone.addEventListener("pointerup", () => {
+        if (Math.abs(distance) > 70) {
+          goToPage(
+            distance < 0
+              ? currentPage + 1
+              : currentPage - 1
+          );
+        }
+
+        startX = 0;
+        distance = 0;
+        card.style.transform = "rotate(-1deg)";
+      });
+    }
+
+    function base64UrlEncode(object) {
+      const encoded =
+        new TextEncoder().encode(
+          JSON.stringify(object)
+        );
+
+      let binary = "";
+
+      encoded.forEach(byte => {
+        binary += String.fromCharCode(byte);
+      });
+
+      return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+    }
+
+    function base64UrlDecode(raw) {
+      try {
+        let value = raw
+          .replace(/-/g, "+")
+          .replace(/_/g, "/");
+
+        while (value.length % 4) {
+          value += "=";
+        }
+
+        const binary = atob(value);
+
+        const bytes =
+          Uint8Array.from(
+            binary,
+            character =>
+              character.charCodeAt(0)
+          );
+
+        return JSON.parse(
+          new TextDecoder().decode(bytes)
+        );
+      } catch {
+        return null;
+      }
+    }
+
+    function sharePayload() {
+      return {
+        version: 1,
+        year: 2026,
+        title: "WINDOWS 12 REDISCOVERY",
+        persona: creatorRating(),
+        spudzy: spudzyTotal,
+        music: musicCount,
+        images: imageCount,
+        files: files.length,
+        theme: themeIndex
+      };
+    }
+
+    function shareUrl(payload) {
+      return (
+        `${location.origin}/wrap-up?base64=` +
+        base64UrlEncode(payload)
+      );
+    }
+
+    async function copyShareLink(button) {
+      const payload = sharePayload();
+      const url = shareUrl(payload);
+
+      const text =
+        `${payload.title} ${payload.year} · ` +
+        `${payload.persona}\n` +
+        `${payload.spudzy} Spudzy moments · ` +
+        `${payload.music} songs · ` +
+        `${payload.images} images · ` +
+        `${payload.files} Windows 12 files\n` +
+        url;
+
+      const feedback = $("#shareFeedback");
+      const linkBox = $("#shareLink");
+
+      linkBox.textContent = url;
+      linkBox.classList.remove("hidden");
+
+      button.disabled = true;
+
+      try {
+        if (
+          navigator.clipboard &&
+          window.isSecureContext
+        ) {
+          await navigator.clipboard.writeText(text);
+
+          feedback.textContent =
+            "Share link copied. Paste it into any app.";
+        } else {
+          feedback.textContent =
+            "Press and hold the link below to copy it.";
+        }
+      } catch {
+        feedback.textContent =
+          "Press and hold the link below to copy it.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function roundedRectangle(
+      context,
+      x,
+      y,
+      width,
+      height,
+      radius
+    ) {
+      const corner = Math.min(
+        radius,
+        width / 2,
+        height / 2
+      );
+
+      context.beginPath();
+      context.moveTo(x + corner, y);
+      context.lineTo(x + width - corner, y);
+
+      context.quadraticCurveTo(
+        x + width,
+        y,
+        x + width,
+        y + corner
+      );
+
+      context.lineTo(
+        x + width,
+        y + height - corner
+      );
+
+      context.quadraticCurveTo(
+        x + width,
+        y + height,
+        x + width - corner,
+        y + height
+      );
+
+      context.lineTo(
+        x + corner,
+        y + height
+      );
+
+      context.quadraticCurveTo(
+        x,
+        y + height,
+        x,
+        y + height - corner
+      );
+
+      context.lineTo(x, y + corner);
+
+      context.quadraticCurveTo(
+        x,
+        y,
+        x + corner,
+        y
+      );
+
+      context.closePath();
+      context.fill();
+    }
+
+    function createCardImage(payload) {
+      return new Promise(resolve => {
+        const canvas =
+          document.createElement("canvas");
+
+        canvas.width = 720;
+        canvas.height = 900;
+
+        const context =
+          canvas.getContext("2d");
+
+        if (!context) {
+          resolve(null);
+          return;
+        }
+
+        context.scale(.6, .6);
+
+        const colors =
+          themes[
+            payload.theme %
+            themes.length
+          ] || themes[0];
+
+        const gradient =
+          context.createLinearGradient(
+            0,
+            0,
+            1200,
+            1500
+          );
+
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(.52, colors[1]);
+        gradient.addColorStop(1, colors[2]);
+
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 1200, 1500);
+
+        context.globalAlpha = .16;
+
+        for (let index = 0; index < 34; index++) {
+          context.fillStyle =
+            index % 2
+              ? "#ffffff"
+              : colors[0];
+
+          context.beginPath();
+
+          context.arc(
+            (index * 193) % 1300,
+            (index * 277) % 1600,
+            28 + (index % 5) * 18,
+            0,
+            Math.PI * 2
+          );
+
+          context.fill();
+        }
+
+        context.globalAlpha = 1;
+
+        context.fillStyle =
+          "rgba(255,255,255,.13)";
+
+        roundedRectangle(
+          context,
+          70,
+          70,
+          1060,
+          1360,
+          50
+        );
+
+        context.fillStyle = "#ffffff";
+        context.font = "800 28px system-ui";
+
+        context.fillText(
+          "ALARICHOLT677 · 2026",
+          120,
+          145
+        );
+
+        context.font = "1000 92px system-ui";
+        context.fillText("WINDOWS 12", 120, 270);
+        context.fillText("REDISCOVERY", 120, 370);
+
+        context.fillStyle =
+          "rgba(255,255,255,.8)";
+
+        context.font = "700 36px system-ui";
+
+        context.fillText(
+          payload.persona,
+          120,
+          445
+        );
+
+        const statistics = [
+          [payload.spudzy, "SPUDZY MOMENTS"],
+          [payload.music, "SONGS"],
+          [payload.images, "IMAGES"],
+          [payload.files, "WINDOWS 12 FILES"]
+        ];
+
+        statistics.forEach(
+          (statistic, index) => {
+            const column = index % 2;
+            const row = Math.floor(index / 2);
+
+            const x =
+              120 + column * 500;
+
+            const y =
+              530 + row * 250;
+
+            context.fillStyle =
+              "rgba(0,0,0,.16)";
+
+            roundedRectangle(
+              context,
+              x,
+              y,
+              450,
+              205,
+              32
+            );
+
+            context.fillStyle = "#ffffff";
+            context.font =
+              "1000 72px system-ui";
+
+            context.fillText(
+              String(statistic[0]),
+              x + 32,
+              y + 88
+            );
+
+            context.fillStyle =
+              "rgba(255,255,255,.74)";
+
+            context.font =
+              "800 25px system-ui";
+
+            context.fillText(
+              statistic[1],
+              x + 32,
+              y + 145
+            );
+          }
+        );
+
+        context.fillStyle = "#ffffff";
+        context.font = "900 30px system-ui";
+
+        context.fillText(
+          "alaricholt677.github.io/wrap-up",
+          120,
+          1115
+        );
+
+        context.fillStyle =
+          "rgba(255,255,255,.7)";
+
+        context.font = "600 25px system-ui";
+
+        context.fillText(
+          "Built from a real Windows 12 Rediscovery.",
+          120,
+          1170
+        );
+
+        canvas.toBlob(
+          blob => resolve(blob || null),
+          "image/png",
+          .92
+        );
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const anchor =
+        document.createElement("a");
+
+      const url =
+        URL.createObjectURL(blob);
+
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    async function saveCardImage(button) {
+      const feedback = $("#shareFeedback");
+
+      button.disabled = true;
+
+      feedback.textContent =
+        "Building the card image…";
+
+      try {
+        const blob =
+          await createCardImage(
+            sharePayload()
+          );
+
+        if (!blob) {
+          throw new Error("Image unavailable");
+        }
+
+        downloadBlob(
+          blob,
+          "windows-12-rediscovery-2026.png"
+        );
+
+        feedback.textContent =
+          "Card image downloaded.";
+      } catch {
+        feedback.textContent =
+          "The card image could not be created in this browser.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function createWrapFileBlob() {
+      return new Blob(
+        [document.documentElement.outerHTML],
+        {
+          type: "text/html;charset=utf-8"
+        }
+      );
+    }
+
+    async function saveWithPicker() {
+      const note = $("#saveNote");
+      const blob = createWrapFileBlob();
+
+      try {
+        if (!window.showSaveFilePicker) {
+          throw new Error("Unsupported");
+        }
+
+        const handle =
+          await window.showSaveFilePicker({
+            id: "windows12-wrapup",
+            suggestedName:
+              "windows-12-rediscovery-2026.html",
+            startIn: "downloads",
+            types: [
+              {
+                description: "HTML wrap-up",
+                accept: {
+                  "text/html": [".html"]
+                }
+              }
+            ]
+          });
+
+        const writable =
+          await handle.createWritable();
+
+        await writable.write(blob);
+        await writable.close();
+
+        note.textContent =
+          "Saved using Chromium’s file picker.";
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          note.textContent = "Save canceled.";
+          return;
+        }
+
+        note.textContent =
+          "Save As is unavailable here. " +
+          "Using the browser download instead.";
+
+        downloadBlob(
+          blob,
+          "windows-12-rediscovery-2026.html"
+        );
+      }
+    }
+
+    function saveWithDownload() {
+      downloadBlob(
+        createWrapFileBlob(),
+        "windows-12-rediscovery-2026.html"
+      );
+
+      $("#saveNote").textContent =
+        "Sent to the browser’s Downloads system.";
+    }
+
+    function openGeneratedFile() {
+      const url =
+        URL.createObjectURL(
+          createWrapFileBlob()
+        );
+
+      const opened = window.open(
+        url,
+        "_blank",
+        "noopener"
+      );
+
+      $("#saveNote").textContent = opened
+        ? "Opened the generated file in a new tab. " +
+          "Use the browser menu to save it."
+        : "The new tab was blocked. Use Download instead.";
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 60000);
+    }
+
+    function openSaveMenu() {
+      $("#saveMenu").classList.remove("hidden");
+
+      $("#saveNote").textContent =
+        window.showSaveFilePicker
+          ? "This Chromium supports Save As and normal downloads."
+          : "Normal downloads are supported. " +
+            "Save As may not be available.";
+    }
+
+    function renderSharedCard(payload) {
+      if (!payload || payload.version !== 1) {
+        return;
+      }
+
+      const description =
+        document.createElement("section");
+
+      description.className =
+        "season-message glass";
+
+      const title =
+        createElement(
+          "h2",
+          "",
+          "A SHARED REDISCOVERY"
+        );
+
+      const summary =
+        createElement(
+          "p",
+          "copy",
+          `${payload.persona} · ` +
+          `${Number(payload.spudzy) || 0} Spudzy moments · ` +
+          `${Number(payload.music) || 0} songs · ` +
+          `${Number(payload.images) || 0} images · ` +
+          `${Number(payload.files) || 0} Windows 12 files`
+        );
+
+      const save =
+        createElement(
+          "button",
+          "btn primary",
+          "Save shared card image"
+        );
+
+      save.addEventListener("click", async () => {
+        const blob =
+          await createCardImage(payload);
+
+        if (blob) {
+          downloadBlob(
+            blob,
+            "windows-12-rediscovery-2026.png"
+          );
+        }
+      });
+
+      description.append(
+        title,
+        summary,
+        save
+      );
+
+      $(".welcome-inner").prepend(description);
+    }
+
+    function boot() {
+      pages = buildPages();
+
+      $("#previewSpudzy").textContent =
+        spudzyTotal;
+
+      $("#previewFiles").textContent =
+        files.length;
+
+      $("#previewArt").textContent =
+        imageCount +
+        musicCount +
+        videoCount;
+
+      const isDecember =
+        new Date().getMonth() === 11;
+
+      $("#seasonMessage").classList.toggle(
+        "hidden",
+        isDecember
+      );
+
+      $("#startButton").disabled =
+        !isDecember;
+
+      $("#startButton").textContent =
+        isDecember
+          ? "Let’s get started with!!! →"
+          : "Available in December";
+
+      const shared =
+        base64UrlDecode(
+          new URLSearchParams(
+            location.search
+          ).get("base64") || ""
+        );
+
+      if (shared) {
+        renderSharedCard(shared);
+      }
+
+      $("#startButton").addEventListener(
+        "click",
+        () => {
+          $("#welcome").classList.add("hidden");
+          $("#story").classList.remove("hidden");
+
+          initializeThree();
+          applyTheme(0);
+          renderCurrentPage();
+
+          scrollTo({
+            top: 0,
+            behavior: "smooth"
+          });
+        }
+      );
+
+      $("#skipButton").addEventListener(
+        "click",
+        () => {
+          $("#welcome").classList.add("hidden");
+          $("#story").classList.remove("hidden");
+
+          initializeThree();
+          applyTheme(0);
+
+          currentPage = pages.length - 1;
+          renderCurrentPage();
+
+          scrollTo({
+            top: 0,
+            behavior: "smooth"
+          });
+        }
+      );
+
+      $("#themeButton").addEventListener(
+        "click",
+        () => {
+          themeIndex =
+            (themeIndex + 1) %
+            themes.length;
+
+          applyTheme(themeIndex);
+          updateThreeObjects(
+            pages[currentPage].scene
+          );
+        }
+      );
+
+      $("#previousButton").addEventListener(
+        "click",
+        () => {
+          goToPage(currentPage - 1);
+        }
+      );
+
+      $("#nextButton").addEventListener(
+        "click",
+        () => {
+          goToPage(currentPage + 1);
+        }
+      );
+
+      $("#saveButton").addEventListener(
+        "click",
+        openSaveMenu
+      );
+
+      $("#savePickerButton").addEventListener(
+        "click",
+        saveWithPicker
+      );
+
+      $("#downloadButton").addEventListener(
+        "click",
+        saveWithDownload
+      );
+
+      $("#openFileButton").addEventListener(
+        "click",
+        openGeneratedFile
+      );
+
+      $("#closeSaveButton").addEventListener(
+        "click",
+        () => {
+          $("#saveMenu").classList.add("hidden");
+        }
+      );
+
+      addEventListener("keydown", event => {
+        if (event.key === "ArrowRight") {
+          goToPage(currentPage + 1);
+        }
+
+        if (event.key === "ArrowLeft") {
+          goToPage(currentPage - 1);
+        }
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>

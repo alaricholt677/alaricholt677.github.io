@@ -12,15 +12,17 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
   build:
+    name: Build Pages artifact
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -29,24 +31,41 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Inject YouTube API key when available
+        shell: bash
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        shell: bash
         run: |
           set -euo pipefail
 
           if [ -z "${YOUTUBE_API_KEY:-}" ]; then
-            echo "YOUTUBE_API_KEY is unavailable; skipping injection."
+            echo "YOUTUBE_API_KEY is unavailable."
+            echo "Continuing without YouTube API key injection."
             exit 0
           fi
 
-          find . $$ -name "spudzy.js" -o -name "index.html" $$ \
-            -type f \
-            -not -path "./.git/*" \
-            -not -path "./archive/*" \
-            -not -path "./_site/*" \
-            -exec sed -i \
-              "s|__YOUTUBE_API_KEY__|${YOUTUBE_API_KEY}|g" {} \;
+          replacement="${YOUTUBE_API_KEY//&/\\&}"
+
+          while IFS= read -r -d '' file; do
+            echo "Checking: $file"
+
+            if grep -Fq "__YOUTUBE_API_KEY__" "$file"; then
+              sed -i \
+                "s|__YOUTUBE_API_KEY__|${replacement}|g" \
+                "$file"
+
+              echo "Injected YouTube API key into: $file"
+            fi
+          done < <(
+            find . \
+              -type f \
+              $$ -name "spudzy.js" -o -name "index.html" $$ \
+              -not -path "./.git/*" \
+              -not -path "./archive/*" \
+              -not -path "./_site/*" \
+              -print0
+          )
+
+          echo "YouTube API key injection step completed."
 
       - name: Check links
         uses: lycheeverse/lychee-action@v2.0.2
@@ -73,9 +92,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: archive
-          key: archive-v3-${{ github.sha }}
+          key: archive-v4-${{ github.sha }}
           restore-keys: |
-            archive-v3-
+            archive-v4-
 
       - name: Build archive snapshots
         shell: bash
@@ -154,6 +173,8 @@ jobs:
 
           current_date="$(date +'%Y-%m-%d')"
 
+          echo "Creating current snapshot: archive/$current_date"
+
           rm -rf "archive/$current_date"
           mkdir -p "archive/$current_date"
 
@@ -171,7 +192,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: archive
-          key: archive-v3-${{ github.sha }}
+          key: archive-v4-${{ github.sha }}
 
       - name: Prepare Pages directory
         shell: bash
@@ -201,11 +222,13 @@ jobs:
           test -f _site/gmstore/online/index.html
           test -f _site/gmstore/online/index.json
 
-          echo "Wrap-up files included in Pages artifact:"
+          echo "Wrap-up directory:"
           ls -la _site/wrap-up
 
-          echo "Total Pages artifact size:"
+          echo "Pages artifact size:"
           du -sh _site
+
+          echo "Pages artifact is ready."
 
       - name: Upload GitHub Pages artifact
         id: upload
@@ -229,6 +252,8 @@ jobs:
             exit 1
           fi
 
+          echo "GitHub Pages artifact uploaded successfully."
+
       - name: Upload snapshot to Archive.org
         continue-on-error: true
         shell: bash
@@ -240,7 +265,8 @@ jobs:
 
           if [ -z "${IA_ACCESS_KEY:-}" ] ||
              [ -z "${IA_SECRET_KEY:-}" ]; then
-            echo "Archive.org credentials are unavailable; skipping upload."
+            echo "Archive.org credentials are unavailable."
+            echo "Skipping Archive.org upload."
             exit 0
           fi
 
@@ -259,8 +285,10 @@ jobs:
             --metadata="description=Automated deployment snapshot from GitHub Actions"
 
   deploy:
+    name: Deploy GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     permissions:
       pages: write
@@ -284,9 +312,10 @@ jobs:
           echo "Wrap-up URL: https://alaricholt677.github.io/wrap-up/"
 
   wayback:
+    name: Request Wayback snapshot
     needs: deploy
-    if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Request Wayback Machine snapshot
@@ -299,3 +328,5 @@ jobs:
             --dump-header - \
             --output /dev/null \
             "https://web.archive.org/save/https://alaricholt677.github.io/"
+
+          echo "Wayback Machine request completed."

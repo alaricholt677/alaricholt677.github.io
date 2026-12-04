@@ -1,0 +1,56 @@
+# Wrap Up PAGE!
+time to *Wrap up* your December with a page
+---
+## Features
+
+- Animated Spotify/Discord-style year-in-review experience
+- December-only wrap-up availability
+- **Skip Entirely** button for jumping to the final recap
+- Responsive, vertically scrollable mobile and desktop layout
+- Full-screen animated transitions between recap pages
+- Story progress indicators and previous/next navigation
+- Dynamic gradients and switchable visual themes
+- Three.js animated background objects tailored to each section
+- Spudzy Common, Prototype, and EPICA introduction
+- Personalized Spudzy rating:
+  - Beautiful
+  - Unhinged
+  - EPICA
+  - Unbelievable
+  - Unbelievably Common
+- Spudzy conversation and creation totals
+- Spudzy video count
+- MusicSpudzy song count
+- Image Spud image count
+- Approximate Image Spud art-direction word count
+- IRL Wiki theme recap
+- Top-right theme changer that also changes the wrap-up appearance
+- Windows 12 profile, file, and registry-association totals
+- Animated Windows 12 filesystem grid
+- Manually coded hyper-realistic magnifying glass
+- Real magnification of the live file cards beneath the glass
+- Responsive refraction-layer alignment
+- Dynamic lens zoom, glare, lighting, and moving caustics
+- Animated metallic magnifying-glass rim and bendable handle
+- Temporary lens pollution and optical distortion
+- Real-time illumination of the file beneath the lens
+- Five separate largest-file reveal pages
+- Combined top-five largest-files ranking
+- Registry-association ranking
+- Longest filesystem-path ranking
+- Five dedicated Win11 wrap-up pages
+- Five dedicated PlayStation 5 wrap-up pages
+- Five dedicated macOS wrap-up pages
+- Honest missing-state handling without fabricated statistics
+- Animated swipeable final recap card
+- Personalized final creator rating
+- Base64URL-powered share links
+- Shared-link recap viewer
+- PNG recap-card generation
+- Separate **Copy Share Link** and **Save Card Image** actions
+- Chromium Save As support
+- Browser Downloads fallback
+- Generated-file new-tab saving
+- Complete wrap-up HTML export
+- Read-only analysis of existing activity
+- No generated, seeded, or fake usage statistics

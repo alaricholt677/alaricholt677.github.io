@@ -212,6 +212,19 @@
       margin: 20px auto 0;
     }
 
+    /* SPUDZY VIDEO RECAP: canvas is visual, underlying video/audio are hidden */
+    .video-recap { position:relative; width:min(920px,100%); aspect-ratio:16/9;
+      margin:20px auto 0; border-radius:26px; overflow:hidden; isolation:isolate;
+      border:1px solid rgba(255,255,255,.2); background:#090d23; }
+    .video-recap canvas { position:absolute; inset:0; width:100%; height:100%; opacity:.76; }
+    .video-recap::after { content:""; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(0deg,rgba(5,7,22,.92),transparent 62%,rgba(5,7,22,.35)); }
+    .video-overlay { position:absolute; z-index:2; inset:auto 16px 16px;
+      text-align:left; text-shadow:0 2px 14px #000; }
+    .video-overlay strong { display:block; font-size:clamp(1.05rem,3vw,1.7rem); }
+    .video-overlay p { color:#f0eaff; margin:6px 0; font-size:clamp(.8rem,2vw,1rem); }
+    .video-recap video, .video-recap audio { display:none; }
+
     /* STORY */
 
     #story {
@@ -1155,6 +1168,7 @@
     <a href="../setup/">Setup Before Win12 Use</a>
   </footer>
 
+  <audio id="wrapMusic" src="steps_toward_tomorrow (1).mp3" preload="auto" loop></audio>
   <script type="module">
     import * as THREE from
       "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
@@ -1284,7 +1298,7 @@
       return 0;
     }
 
-    const videoCount = countCollection(data.video);
+    const videoCount = videoRecords().length;
     const musicCount = asArray(data.music.songs).length;
     const imageCount = data.images.length;
 
@@ -1323,6 +1337,159 @@
     let navigationLocked = false;
     let threeState = null;
     let lensAnimationFrame = 0;
+    let videoShowcase = null;
+    let videoEngineLoading = null;
+
+    function videoRecords() {
+      const source = data.video;
+      const records = Array.isArray(source) ? source :
+        Array.isArray(source?.videos) ? source.videos :
+        Array.isArray(source?.items) ? source.items :
+        source && typeof source === "object" ? Object.values(source) : [];
+      const drafts = asArray(readJSON("spudzy_prompt_drafts_v1", []));
+      return [...records, ...drafts]
+        .map(item => typeof item === "string" ? { prompt:item } : item)
+        .filter(item => item && typeof item === "object" &&
+          typeof (item.prompt || item.originalPrompt || item.correctedPrompt) === "string")
+        .filter((item, index, all) => all.findIndex(other =>
+          (other.id && other.id === item.id) ||
+          (!other.id && !item.id && (other.prompt || other.originalPrompt) ===
+            (item.prompt || item.originalPrompt))) === index);
+    }
+
+    function loadSpudzyVideoEngine() {
+      if (window.RealLifeVideo?.generate) return Promise.resolve(window.RealLifeVideo);
+      if (!videoEngineLoading) {
+        videoEngineLoading = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "/PKGS/spudzy-vid/spudzy-vid-js.js";
+          script.onload = () => window.RealLifeVideo?.generate ?
+            resolve(window.RealLifeVideo) : reject(new Error("Video generator API not found"));
+          script.onerror = () => reject(new Error("Video generator script failed to load"));
+          document.head.append(script);
+        }).catch(error => { videoEngineLoading = null; throw error; });
+      }
+      return videoEngineLoading;
+    }
+
+    function stopVideoShowcase() {
+      const state = videoShowcase;
+      if (!state) return;
+      videoShowcase = null;
+      state.stopped = true;
+      clearTimeout(state.timer);
+      cancelAnimationFrame(state.frame);
+      state.video.pause();
+      state.audio.pause();
+      state.video.removeAttribute("src");
+      state.audio.removeAttribute("src");
+      state.video.load();
+      state.audio.load();
+      if (state.url) URL.revokeObjectURL(state.url);
+      const soundtrack = $("#wrapMusic");
+      if (soundtrack) soundtrack.volume = 1;
+    }
+
+    function startVideoShowcase(parent) {
+      stopVideoShowcase();
+      const records = videoRecords();
+      const box = createElement("section", "video-recap");
+      box.id = "spudzyVideoShowcase";
+      const canvas = createElement("canvas");
+      canvas.width = 960; canvas.height = 540;
+      canvas.setAttribute("aria-label", "Generated Spudzy video recap");
+      const video = createElement("video");
+      video.playsInline = true;
+      video.muted = true;
+      video.preload = "auto";
+      const audio = createElement("audio");
+      audio.preload = "auto";
+      const overlay = createElement("div", "video-overlay");
+      const title = createElement("strong", "", "Loading your video memories...");
+      const detail = createElement("p", "", "Rebuilding your saved prompts, not storing raw video.");
+      overlay.append(title, detail);
+      box.append(canvas, video, audio, overlay);
+      parent.append(box);
+      const state = { stopped:false, video, audio, canvas, title, detail,
+        frame:0, timer:0, url:null, index:0 };
+      videoShowcase = state;
+      const ctx = canvas.getContext("2d");
+      if (!records.length) {
+        title.textContent = "No saved video prompts yet";
+        detail.textContent = "Create a video in Spudzy Vid to see it here.";
+        return;
+      }
+      const soundtrack = $("#wrapMusic");
+      if (soundtrack) soundtrack.volume = .13;
+      const draw = () => {
+        if (state.stopped) return;
+        ctx.fillStyle = "#090d23";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (video.readyState >= 2 && video.videoWidth) {
+          try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch {}
+        }
+        state.frame = requestAnimationFrame(draw);
+      };
+      draw();
+      async function next() {
+        if (state.stopped) return;
+        video.pause(); audio.pause();
+        video.removeAttribute("src"); audio.removeAttribute("src");
+        video.load(); audio.load();
+        if (state.url) { URL.revokeObjectURL(state.url); state.url = null; }
+        const record = records[state.index++ % records.length];
+        const prompt = record.prompt || record.originalPrompt || record.correctedPrompt;
+        title.textContent = String(record.title || prompt).slice(0, 110);
+        detail.textContent = "Regenerating video from saved prompt...";
+        try {
+          const engine = await loadSpudzyVideoEngine();
+          if (state.stopped) return;
+          const options = { width:640, height:360, seconds:6, fps:24 };
+          if (record.seed !== null && record.seed !== undefined &&
+              Number.isFinite(Number(record.seed))) options.seed = Number(record.seed);
+          const generated = await engine.generate(prompt, options);
+          if (state.stopped) {
+            if (generated?.url?.startsWith("blob:")) URL.revokeObjectURL(generated.url);
+            return;
+          }
+          if (!generated?.ok || (!generated.blob && !generated.url))
+            throw new Error("Video generator returned no playable media");
+          state.url = generated.blob ? URL.createObjectURL(generated.blob) : generated.url;
+          if (generated.blob && generated.url?.startsWith("blob:"))
+            URL.revokeObjectURL(generated.url);
+          video.src = state.url;
+          audio.src = state.url; // decoded audio track, if one exists
+          video.load(); audio.load();
+          await video.play();
+          if (state.stopped) return;
+          audio.volume = 0;
+          audio.play().catch(() => {}); // some generated videos have no audio track
+          detail.textContent = prompt;
+          const started = performance.now();
+          const duration = Math.max(3000, Math.min(10000,
+            (Number.isFinite(video.duration) ? video.duration * 1000 : 6000)));
+          const tick = () => {
+            if (state.stopped) return;
+            const elapsed = performance.now() - started;
+            // 2 second fade-out at the end of each generated clip.
+            const fade = Math.max(0, Math.min(1, elapsed / 600,
+              (duration - elapsed) / 2000));
+            canvas.style.opacity = String(.76 * fade);
+            audio.volume = fade;
+            state.timer = elapsed >= duration ? setTimeout(() => {
+              canvas.style.opacity = ".76";
+              next();
+            }, 100) : setTimeout(tick, 50);
+          };
+          tick();
+        } catch (error) {
+          if (state.stopped) return;
+          detail.textContent = "Could not regenerate this prompt: " + error.message;
+          state.timer = setTimeout(next, 2500);
+        }
+      }
+      next();
+    }
 
     function applyTheme(index) {
       const selected = themes[index % themes.length];
@@ -1681,6 +1848,7 @@
     }
 
     function renderCurrentPage() {
+      stopVideoShowcase();
       cancelAnimationFrame(lensAnimationFrame);
 
       const page = pages[currentPage];
@@ -2033,7 +2201,7 @@
       }
 
       root.append(content);
-
+      if (page.scene === "video") startVideoShowcase(content);
       renderProgress();
       renderNavigationDots();
       updateThreeObjects(page.scene);
@@ -3273,6 +3441,11 @@
       $("#startButton").addEventListener(
         "click",
         () => {
+          const music = $("#wrapMusic");
+          music.currentTime = 0;
+          music.play().catch(error => {
+            console.warn("Wrap-up music could not start:", error);
+          });
           $("#welcome").classList.add("hidden");
           $("#story").classList.remove("hidden");
 

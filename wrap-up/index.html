@@ -1211,14 +1211,14 @@
     <a href="../setup/">Setup Before Win12 Use</a>
   </footer>
 
-  <audio id="wrapMusic" src="steps_toward_tomorrow (1).mp3" preload="auto" loop></audio>
+  <audio id="wrapMusic" src="./steps_toward_tomorrow (1).mp3" preload="auto" loop></audio>
   <link rel="preconnect" href="https://alaricholt677.github.io" crossorigin>
   <link rel="preload" href="https://alaricholt677.github.io/PKGS/music-spud/spudzy-music-ai.js" as="script">
   <script type="module">
-    import * as THREE from
-      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-    // The Spudzy Vid 3D integration expects Three.js on the global object.
-    window.THREE = THREE;
+    let THREE=null;
+  const threeReady=import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+    .then(mod=>{THREE=mod;window.THREE=mod;return true;})
+    .catch(err=>{console.warn('3D unavailable; other slides still work',err);return false;});
 
     const $ = selector => document.querySelector(selector);
 
@@ -3222,7 +3222,7 @@
     }
 
     function initializeThree() {
-      if (threeState) return;
+      if (threeState || !THREE) return;
 
       const host = $("#threeHost");
       const scene = new THREE.Scene();
@@ -4195,6 +4195,7 @@
           $("#story").classList.remove("hidden");
 
           initializeThree();
+          threeReady.then(ok=>{if(ok && !threeState)initializeThree();});
           applyTheme(0);
           renderCurrentPage();
 

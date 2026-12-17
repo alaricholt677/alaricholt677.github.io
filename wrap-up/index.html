@@ -212,18 +212,48 @@
       margin: 20px auto 0;
     }
 
-    /* SPUDZY VIDEO RECAP: canvas is visual, underlying video/audio are hidden */
-    .video-recap { position:relative; width:min(920px,100%); aspect-ratio:16/9;
-      margin:20px auto 0; border-radius:26px; overflow:hidden; isolation:isolate;
-      border:1px solid rgba(255,255,255,.2); background:#090d23; }
-    .video-recap canvas { position:absolute; inset:0; width:100%; height:100%; opacity:.76; }
-    .video-recap::after { content:""; position:absolute; inset:0; pointer-events:none;
-      background:linear-gradient(0deg,rgba(5,7,22,.92),transparent 62%,rgba(5,7,22,.35)); }
-    .video-overlay { position:absolute; z-index:2; inset:auto 16px 16px;
-      text-align:left; text-shadow:0 2px 14px #000; }
-    .video-overlay strong { display:block; font-size:clamp(1.05rem,3vw,1.7rem); }
-    .video-overlay p { color:#f0eaff; margin:6px 0; font-size:clamp(.8rem,2vw,1rem); }
-    .video-recap video, .video-recap audio { display:none; }
+    /* Full-page video compositor, separate from visible cards and UI */
+    #recapVideoBackdrop {position:fixed;inset:0;width:100vw;height:100vh;
+      opacity:.68;z-index:5;pointer-events:none;object-fit:cover;}
+    #recapVideoStatus {position:fixed;left:12px;top:20px;z-index:36;
+      color:white;background:#090a22e8;border:1px solid #ffffff40;
+      border-radius:12px;padding:8px 12px;font-size:.76rem;max-width:min(80vw,440px);}
+    #recapVideoBackdrop[hidden],#recapVideoStatus[hidden]{display:none;}
+    #recapVideoStatus {z-index:40;}
+    #story.video-active .story-stage {position:relative;z-index:10;}
+    #story.video-active .story-progress,
+    #story.video-active .story-nav,
+    #story.video-active .theme-button {z-index:25;}
+    #story.video-active #recapVideoBackdrop {opacity:.68;}
+    #story.video-active .story-slide {background:transparent;}
+    .recap-music-panel{width:min(850px,100%);margin:18px auto;padding:24px;border-radius:24px;transition:opacity .1s linear;}
+    .recap-music-panel strong{font-size:clamp(1.2rem,3vw,2rem);}
+    .recap-music-panel p{white-space:pre-wrap;max-height:28vh;overflow:auto;}
+    #imageRecapBackdrop { position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden;background:#101126; }
+    #imageRecapBackdrop[hidden], #imageRecapDiagnostics[hidden] {display:none;}
+    #imageRecapBackdrop img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      opacity:0;transition:opacity 1s linear;filter:brightness(.67) saturate(1.05);}
+    #story.image-recap-active .story-stage {position:relative;z-index:11;}
+    #story.image-recap-active .story-slide {background:transparent;}
+    #imageRecapDiagnostics {position:fixed;z-index:45;top:16px;left:12px;right:12px;
+      max-height:34vh;overflow:auto;padding:12px 16px;color:#fff;background:#15132de8;
+      border:1px solid #a79cff91;border-radius:16px;box-shadow:0 8px 25px #0008;
+      font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;}
+    /* Dynamic archive showcases */
+    .recap-media { position:relative; width:min(900px,100%); aspect-ratio:16/9; max-height:46vh;
+      margin:15px auto; overflow:hidden; border-radius:24px; border:1px solid #ffffff40;
+      background:#080c21; isolation:isolate; }
+    .recap-media canvas, .recap-media img {position:absolute; inset:0;width:100%;height:100%;object-fit:cover;}
+    .recap-media img { transition:opacity 1.2s ease; }
+    .recap-media:after {content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(0deg,#070b21ef,#070b2140 65%,#070b2150);}
+    .recap-caption {position:absolute;left:20px;right:20px;bottom:18px;z-index:2;
+      text-align:left;text-shadow:0 2px 8px #000;overflow-wrap:anywhere; }
+    .recap-caption strong {font-size:clamp(1rem,3vw,1.7rem)}
+    .recap-caption p {line-height:1.4;color:#f2edff;max-height:5em;overflow:hidden;}
+    .recap-hidden-media {display:none}
+    .recap-generation-canvas {position:fixed;left:-10000px;top:0;width:960px;height:540px;
+      opacity:0;pointer-events:none;z-index:-99}
 
     /* STORY */
 
@@ -1082,7 +1112,16 @@
           <button id="saveButton" class="btn" type="button">
             Save wrap-up file
           </button>
+          <button id="installTestSamples" class="btn" type="button">
+            🧪 Install sample data
+          </button>
+          <button id="removeTestSamples" class="btn" type="button">
+            Remove sample data
+          </button>
         </div>
+        <p id="testSamplesStatus" class="copy" style="font-size:.82rem;margin-top:10px" aria-live="polite">
+          Test data is synthetic and stays separate from your real Spudzy history.
+        </p>
 
         <section class="preview glass">
           <div class="preview-item">
@@ -1107,6 +1146,10 @@
   <section id="story" class="hidden">
     <div id="progressBar" class="story-progress"></div>
     <div id="threeHost"></div>
+      <canvas id="recapVideoBackdrop" width="960" height="540" hidden aria-hidden="true"></canvas>
+      <div id="recapVideoStatus" hidden aria-live="polite"></div>
+      <div id="imageRecapBackdrop" hidden aria-hidden="true"><img alt=""><img alt=""></div>
+      <div id="imageRecapDiagnostics" hidden role="status" aria-live="polite"></div>
 
     <button id="themeButton" class="btn theme-button" type="button">
       Change vibe
@@ -1169,9 +1212,13 @@
   </footer>
 
   <audio id="wrapMusic" src="steps_toward_tomorrow (1).mp3" preload="auto" loop></audio>
+  <link rel="preconnect" href="https://alaricholt677.github.io" crossorigin>
+  <link rel="preload" href="https://alaricholt677.github.io/PKGS/music-spud/spudzy-music-ai.js" as="script">
   <script type="module">
     import * as THREE from
-      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+    // The Spudzy Vid 3D integration expects Three.js on the global object.
+    window.THREE = THREE;
 
     const $ = selector => document.querySelector(selector);
 
@@ -1230,9 +1277,48 @@
       windows12: "win12_aim_fs_state_exe_ctx_full_v3"
     };
 
+    // TEMPORARY TEST FIXTURE. Never edits the original apps' localStorage keys.
+    const TEST_KEY = "win12_rediscovery_temporary_samples_v1";
+    function makeTestSamples() {
+      return {
+        version: 1,
+        synthetic: true,
+        videos: [
+          {id:"test-video-voxel",title:"SAMPLE: Voxel Sunset",prompt:"mc voxel forest with cubes sunset cinematic",seed:1234},
+          {id:"test-video-city",title:"SAMPLE: Neon City",prompt:"sci-fi city neon lights cinematic racing",seed:5678},
+          {id:"test-video-space",title:"SAMPLE: Space Journey",prompt:"sci-fi space galaxy stars glowing robots",seed:9012}
+        ],
+        images: [
+          {id:"test-image-icon",title:"SAMPLE: Windows 12 icon",prompt:"Testing the Image-Spud fading slideshow",image:"https://alaricholt677.github.io/win12-icon.svg"},
+          {id:"test-image-avatar",title:"SAMPLE: Site image",prompt:"Testing a second locally hosted image",image:"https://alaricholt677.github.io/search.svg"}
+        ],
+        music: [
+          {id:"test-music-orbit",title:"SAMPLE: Orbiting Stars (synth demo)",artist:"Temporary test synthesizer",
+           prompt:"Space-themed upbeat instrumental",lyrics:"Test track, not a MusicSpudzy generation.",demoNotes:[262,330,392,523,392,330,294,262]},
+          {id:"test-music-neon",title:"SAMPLE: Neon Signals (synth demo)",artist:"Temporary test synthesizer",
+           prompt:"Retro electronic melody",lyrics:"Temporary sample audio for playback and music transitions.",demoNotes:[220,277,330,440,370,330,277,220]}
+        ],
+        conversations: [
+          {id:"test-spudzy-intro",title:"SAMPLE: Hello Spudzy",messages:[{role:"user",content:"Hello Spudzy, remember our 2026 creations?"},{role:"assistant",content:"Welcome to this sample recap!"}]},
+          {id:"test-spudzy-dev",title:"SAMPLE: Build a website",messages:[{role:"user",content:"Make a space-themed website"},{role:"assistant",content:"Sample conversation for testing the carousel."}]}
+        ]
+      };
+    }
+    const temporarySamples = asObject(readJSON(TEST_KEY, {}));
+    const sampleVideos = temporarySamples.version === 1 && temporarySamples.synthetic === true
+      ? asArray(temporarySamples.videos) : [];
+    const sampleImages = temporarySamples.version === 1 && temporarySamples.synthetic === true
+      ? asArray(temporarySamples.images) : [];
+    const sampleConversations = temporarySamples.version === 1 && temporarySamples.synthetic === true
+      ? asArray(temporarySamples.conversations) : [];
+    // Automatically upgrade previously-installed test fixtures in RAM.
+    // Do not alter existing MusicSpudzy localStorage or require reinstalling samples.
+    const sampleMusic = temporarySamples.version === 1 && temporarySamples.synthetic === true
+      ? (asArray(temporarySamples.music).length ? asArray(temporarySamples.music) : makeTestSamples().music) : [];
+
     const data = {
-      conversations: asArray(readJSON(KEYS.conversations, [])),
-      images: asArray(readJSON(KEYS.images, [])),
+      conversations: [...asArray(readJSON(KEYS.conversations, [])), ...sampleConversations],
+      images: [...asArray(readJSON(KEYS.images, [])), ...sampleImages],
       video: readJSON(KEYS.video, {}),
       music: asObject(readJSON(KEYS.music, {})),
       chats: asArray(readJSON(KEYS.chats, [])),
@@ -1240,6 +1326,8 @@
       wikiTheme: localStorage.getItem(KEYS.wikiTheme),
       windows12: asObject(readJSON(KEYS.windows12, {}))
     };
+
+    data.music.songs=[...asArray(data.music.songs),...sampleMusic];
 
     const users = asArray(data.windows12.users);
 
@@ -1298,7 +1386,7 @@
       return 0;
     }
 
-    const videoCount = videoRecords().length;
+    const videoCount = videoItems().length;
     const musicCount = asArray(data.music.songs).length;
     const imageCount = data.images.length;
 
@@ -1337,159 +1425,717 @@
     let navigationLocked = false;
     let threeState = null;
     let lensAnimationFrame = 0;
-    let videoShowcase = null;
-    let videoEngineLoading = null;
-
-    function videoRecords() {
-      const source = data.video;
-      const records = Array.isArray(source) ? source :
-        Array.isArray(source?.videos) ? source.videos :
-        Array.isArray(source?.items) ? source.items :
-        source && typeof source === "object" ? Object.values(source) : [];
-      const drafts = asArray(readJSON("spudzy_prompt_drafts_v1", []));
-      return [...records, ...drafts]
-        .map(item => typeof item === "string" ? { prompt:item } : item)
-        .filter(item => item && typeof item === "object" &&
-          typeof (item.prompt || item.originalPrompt || item.correctedPrompt) === "string")
-        .filter((item, index, all) => all.findIndex(other =>
-          (other.id && other.id === item.id) ||
-          (!other.id && !item.id && (other.prompt || other.originalPrompt) ===
-            (item.prompt || item.originalPrompt))) === index);
-    }
-
-    function loadSpudzyVideoEngine() {
-      if (window.RealLifeVideo?.generate) return Promise.resolve(window.RealLifeVideo);
-      if (!videoEngineLoading) {
-        videoEngineLoading = new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "/PKGS/spudzy-vid/spudzy-vid-js.js";
-          script.onload = () => window.RealLifeVideo?.generate ?
-            resolve(window.RealLifeVideo) : reject(new Error("Video generator API not found"));
-          script.onerror = () => reject(new Error("Video generator script failed to load"));
-          document.head.append(script);
-        }).catch(error => { videoEngineLoading = null; throw error; });
-      }
-      return videoEngineLoading;
-    }
-
-    function stopVideoShowcase() {
-      const state = videoShowcase;
-      if (!state) return;
-      videoShowcase = null;
-      state.stopped = true;
-      clearTimeout(state.timer);
-      cancelAnimationFrame(state.frame);
-      state.video.pause();
-      state.audio.pause();
-      state.video.removeAttribute("src");
-      state.audio.removeAttribute("src");
-      state.video.load();
-      state.audio.load();
-      if (state.url) URL.revokeObjectURL(state.url);
+    let showcaseCleanup = null;
+    function endShowcase() {
+      if (showcaseCleanup) { showcaseCleanup(); showcaseCleanup = null; }
       const soundtrack = $("#wrapMusic");
       if (soundtrack) soundtrack.volume = 1;
     }
-
-    function startVideoShowcase(parent) {
-      stopVideoShowcase();
-      const records = videoRecords();
-      const box = createElement("section", "video-recap");
-      box.id = "spudzyVideoShowcase";
-      const canvas = createElement("canvas");
-      canvas.width = 960; canvas.height = 540;
-      canvas.setAttribute("aria-label", "Generated Spudzy video recap");
-      const video = createElement("video");
-      video.playsInline = true;
-      video.muted = true;
-      video.preload = "auto";
-      const audio = createElement("audio");
-      audio.preload = "auto";
-      const overlay = createElement("div", "video-overlay");
-      const title = createElement("strong", "", "Loading your video memories...");
-      const detail = createElement("p", "", "Rebuilding your saved prompts, not storing raw video.");
-      overlay.append(title, detail);
-      box.append(canvas, video, audio, overlay);
-      parent.append(box);
-      const state = { stopped:false, video, audio, canvas, title, detail,
-        frame:0, timer:0, url:null, index:0 };
-      videoShowcase = state;
-      const ctx = canvas.getContext("2d");
-      if (!records.length) {
-        title.textContent = "No saved video prompts yet";
-        detail.textContent = "Create a video in Spudzy Vid to see it here.";
-        return;
+    function showcaseRecords(source) {
+      if (Array.isArray(source)) return source;
+      if (!source || typeof source !== "object") return [];
+      for (const name of ["videos","savedVideos","items","drafts","history","images","conversations","chats"]) {
+        if (Array.isArray(source[name])) return source[name];
       }
-      const soundtrack = $("#wrapMusic");
-      if (soundtrack) soundtrack.volume = .13;
-      const draw = () => {
-        if (state.stopped) return;
-        ctx.fillStyle = "#090d23";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        if (video.readyState >= 2 && video.videoWidth) {
-          try { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); } catch {}
+      return [];
+    }
+    function videoItems() {
+      const primary = [...showcaseRecords(data.video), ...sampleVideos];
+      // These are prompt drafts; avoid treating transient blobs as persistent media.
+      const drafts = showcaseRecords(readJSON("spudzy_prompt_drafts_v1", []));
+      const seen = new Set();
+      return [...primary,...drafts]
+        .map(item => typeof item === "string" ? {prompt:item} : item)
+        .filter(item => item && typeof item === "object")
+        .filter(item => {
+          const prompt = item.prompt || item.originalPrompt || item.correctedPrompt;
+          if (!prompt || typeof prompt !== "string") return false;
+          const key = String(item.id || prompt);
+          if (seen.has(key)) return false;
+          seen.add(key); return true;
+        });
+    }
+    // Prepare the entire four-second montage into RAM immediately on page load.
+    // No generated blobs are written to localStorage.
+    const videoPreload = {promise:null, clips:[], state:"idle", progress:0, error:""};
+    let videoEnginePromise = null;
+    function getSpudzyVideoEngine() {
+      if (window.RealLifeVideo?.generate) return Promise.resolve(window.RealLifeVideo);
+      if (!videoEnginePromise) videoEnginePromise = new Promise((resolve,reject) => {
+        const el=document.createElement("script");
+        el.src="https://alaricholt677.github.io/PKGS/spudzy-vid/spudzy-vid-js.js";
+        el.onload=()=>window.RealLifeVideo?.generate ? resolve(window.RealLifeVideo) : reject(Error("Video API missing"));
+        el.onerror=()=>reject(Error("Spudzy Vid script could not load"));
+        document.head.append(el);
+      }).catch(e=>{videoEnginePromise=null;throw e;});
+      return videoEnginePromise;
+    }
+    // Verify real encoded media before the montage tries to draw it.
+    // Use the same returned blob/URL as the working Spudzy Vid preview.
+    async function verifyRecordedVideo(url, size, type) {
+      if (size !== null && size < 2048)
+        throw Error(`Generated media is too small (${size} bytes, ${type || "unknown MIME"})`);
+      const video=document.createElement("video");
+      video.muted=true;video.playsInline=true;video.preload="auto";
+      video.style.cssText="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+      document.body.append(video);
+      try {
+        await new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>reject(Error("metadata loading timed out")),12000);
+          function succeed(){clearTimeout(timeout);resolve();}
+          function fail(){clearTimeout(timeout);reject(Error(
+            `MediaError ${video.error?.code ?? "?"}: ${video.error?.message || "could not decode"}; `+
+            `MIME=${type || "unknown"}; bytes=${size ?? "unknown"}`));}
+          video.addEventListener("loadeddata",succeed,{once:true});
+          video.addEventListener("error",fail,{once:true});
+          video.src=url;video.load();
+          if(video.readyState>=2)succeed();
+        });
+        if(!video.videoWidth || !video.videoHeight)throw Error("Decoded file has no video frames");
+      }finally{
+        video.pause();video.removeAttribute("src");video.load();video.remove();
+      }
+    }
+    function preloadSpudzyVideos() {
+      if (videoPreload.promise) return videoPreload.promise;
+      const records=videoItems();
+      if (!records.length) {
+        videoPreload.state="empty";
+        return Promise.resolve([]);
+      }
+      videoPreload.state="generating";
+      videoPreload.promise=(async()=>{
+        const engine=await getSpudzyVideoEngine();
+        for(let i=0;i<records.length;i++) {
+          const item=records[i];
+          const prompt=String(item.prompt || item.originalPrompt || item.correctedPrompt || "").trim();
+          if (!prompt) continue;
+          const renderAttempts=[
+            {renderer:"auto",label:"Three/GLSL automatic renderer"},
+            {renderer:"canvas2d",label:"compatible Canvas2D retry"}
+          ];
+          let success=false;
+          let errors=[];
+          for(const attempt of renderAttempts){
+            const generationCanvas=document.createElement("canvas");
+            generationCanvas.className="recap-generation-canvas";
+            generationCanvas.width=960;generationCanvas.height=540;
+            generationCanvas.setAttribute("aria-hidden","true");
+            document.body.appendChild(generationCanvas);
+            let returned=null, url=null, blob=null;
+            try {
+              returned=await engine.generate(prompt,{
+                canvas:generationCanvas,width:960,height:540,seconds:4,fps:30,
+                renderer:attempt.renderer,gameplayType:"auto",audio:true,
+                soundEffects:true,typedAudio:true,
+                ...(item.seed == null ? {} : {seed:item.seed})
+              });
+              if(!returned)throw Error("Generator returned no media");
+              blob=returned.blob instanceof Blob ? returned.blob : null;
+              // Use the engine's URL directly when one was provided, like its working page.
+              if(returned.url && typeof returned.url==="string" && returned.url.startsWith("blob:")) {
+                url=returned.url;
+              }else if(blob){
+                url=URL.createObjectURL(blob);
+              }else if(returned.url){url=returned.url;}
+              if(!url)throw Error(returned.reason || "No video URL or Blob");
+              let size=blob?.size ?? null, mime=blob?.type || returned.mimeType || "";
+              if(url.startsWith("blob:") && size===null){
+                const response=await fetch(url);const media=await response.blob();
+                size=media.size;mime=media.type || mime;
+              }
+              await verifyRecordedVideo(url,size,mime);
+              videoPreload.clips.push({url,prompt,title:item.title || prompt,
+                size,mime,renderer:attempt.renderer,verified:true});
+              success=true;break;
+            }catch(error){
+              errors.push(`${attempt.label}: ${error.message}`);
+              if(url?.startsWith("blob:"))URL.revokeObjectURL(url);
+            }finally{
+              generationCanvas.remove();
+            }
+          }
+          if(!success){
+            console.warn(`Skipping undecodable Spudzy video ${i+1}`,errors);
+            videoPreload.error=`Skipped ${i+1}: ${errors.join(" / ")}`;
+          }
+          videoPreload.progress=videoPreload.clips.length;
         }
-        state.frame = requestAnimationFrame(draw);
+        if(!videoPreload.clips.length)throw Error(videoPreload.error || "No generated clips passed video decoding");
+        videoPreload.state="ready";
+        return videoPreload.clips;
+      })().catch(error=>{
+        videoPreload.error=error.message;
+        videoPreload.state="failed";
+        throw error;
+      });
+      // Attach a rejection observer immediately, even if nobody opens the videos page.
+      videoPreload.promise.catch(()=>{});
+      return videoPreload.promise;
+    }
+    addEventListener("pagehide",()=>{
+      for(const item of videoPreload.clips)if(item.url?.startsWith("blob:"))URL.revokeObjectURL(item.url);
+      videoPreload.clips.length=0;
+    });
+
+    function startCrossfadeVideoShowcase(records, label, description) {
+      const backdrop = $("#recapVideoBackdrop");
+      const status = $("#recapVideoStatus");
+      const soundtrack = $("#wrapMusic");
+      const ctx = backdrop.getContext("2d");
+      const clips = [];
+      let alive = true, raf = 0, slot = 0, incoming = -1, blendStart = 0;
+      backdrop.hidden = false;
+      status.hidden = false;
+      $("#story").classList.add("video-active");
+      if (soundtrack) soundtrack.volume = 0.15;
+      const message = text => {
+        if (!alive) return;
+        status.textContent = text;
+        description.textContent = text;
       };
-      draw();
-      async function next() {
-        if (state.stopped) return;
-        video.pause(); audio.pause();
-        video.removeAttribute("src"); audio.removeAttribute("src");
-        video.load(); audio.load();
-        if (state.url) { URL.revokeObjectURL(state.url); state.url = null; }
-        const record = records[state.index++ % records.length];
-        const prompt = record.prompt || record.originalPrompt || record.correctedPrompt;
-        title.textContent = String(record.title || prompt).slice(0, 110);
-        detail.textContent = "Regenerating video from saved prompt...";
+      const release = clip => {
+        clip.video.pause(); clip.audio.pause();
+        clip.video.removeAttribute("src"); clip.audio.removeAttribute("src");
+        clip.video.load(); clip.audio.load();
+        clip.video.remove(); clip.audio.remove();
+        // The preloader owns the URL; retain it for returning to this page.
+      };
+      const stop = () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+        for (const clip of clips) release(clip);
+        clips.length = 0;
+        backdrop.hidden = true;
+        status.hidden = true;
+        $("#story").classList.remove("video-active");
+        ctx.clearRect(0, 0, backdrop.width, backdrop.height);
+        if (soundtrack) soundtrack.volume = 1;
+      };
+      const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+      const makeClip = async (item, i) => {
+        // Reuse the generation completed while the welcome screen was showing.
+        const url=item.url;
+        const video=document.createElement("video");
+        const audio=document.createElement("audio");
+        video.className=audio.className="recap-hidden-media";
+        video.playsInline=true;video.muted=true;video.preload="auto";
+        audio.preload="auto";audio.volume=0;
+        video.src=url;audio.src=url;
+        $("#story").append(video,audio);
+        const clip={video,audio,url,prompt:item.prompt,title:item.title};
+        clips.push(clip);
         try {
-          const engine = await loadSpudzyVideoEngine();
-          if (state.stopped) return;
-          const options = { width:640, height:360, seconds:6, fps:24 };
-          if (record.seed !== null && record.seed !== undefined &&
-              Number.isFinite(Number(record.seed))) options.seed = Number(record.seed);
-          const generated = await engine.generate(prompt, options);
-          if (state.stopped) {
-            if (generated?.url?.startsWith("blob:")) URL.revokeObjectURL(generated.url);
+          await new Promise((resolve,reject)=>{
+            if(video.readyState>=2)return resolve();
+            const timer=setTimeout(()=>reject(Error("Video decode timeout")),15000);
+            video.addEventListener("loadeddata",()=>{clearTimeout(timer);resolve();},{once:true});
+            video.addEventListener("error",()=>{clearTimeout(timer);reject(Error(
+              `MediaError ${video.error?.code ?? "?"}: ${video.error?.message || "decode failed"}; `+
+              `MIME=${item.mime || "unknown"}; bytes=${item.size ?? "unknown"}`));},{once:true});
+          });
+          return clip;
+        }catch(error){
+          clips.splice(clips.indexOf(clip),1);
+          video.pause();audio.pause();video.remove();audio.remove();
+          throw error;
+        }
+      };
+      function play(clip) {
+        clip.video.currentTime = 0;
+        clip.audio.currentTime = 0;
+        clip.audio.volume = 0;
+        clip.video.play().catch(error => message("Video playback blocked: " + error.message));
+        clip.audio.play().catch(() => {});
+        label.textContent = clip.title;
+        description.textContent = clip.prompt;
+      }
+      function draw(clip,alpha) {
+        if (!clip || clip.video.readyState < 2) return;
+        ctx.globalAlpha = alpha;
+        try {ctx.drawImage(clip.video,0,0,backdrop.width,backdrop.height);} catch {}
+        ctx.globalAlpha = 1;
+      }
+      function frame() {
+        if (!alive) return;
+        const active = clips[slot];
+        const t = active?.video.currentTime || 0;
+        if (incoming === -1 && t >= 3 && clips.length > 1) {
+          incoming = (slot+1) % clips.length;
+          blendStart = performance.now();
+          play(clips[incoming]);
+        }
+        const mix = incoming === -1 ? 0 : Math.min(1,(performance.now()-blendStart)/1000);
+        ctx.globalAlpha=1;ctx.fillStyle="#080a1a";
+        ctx.fillRect(0,0,backdrop.width,backdrop.height);
+        draw(active,1-mix);
+        if (incoming !== -1) draw(clips[incoming],mix);
+        if (active) active.audio.volume = Math.max(0,1-mix);
+        if (incoming !== -1) clips[incoming].audio.volume = mix;
+        if (incoming !== -1 && mix >= 1) {
+          active.video.pause(); active.audio.pause();
+          slot = incoming; incoming = -1;
+          label.textContent = clips[slot].title;
+          description.textContent = clips[slot].prompt;
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      async function run() {
+        if (!records.length) {message("No saved video prompts found. Use Install sample data to test.");return;}
+        try {
+          message(videoPreload.state === "generating" ?
+            `Preparing videos since page load (${videoPreload.progress}/${records.length})...` :
+            "Loading pre-generated videos...");
+          const generated=await preloadSpudzyVideos();
+          if(!alive)return;
+          for(let i=0;i<generated.length && alive;i++){
+            try {await makeClip(generated[i],i);}
+            catch(error){
+              message(`Skipping clip ${i+1}: ${error.message}`);
+              console.warn("Spudzy clip decode failure",error);
+            }
+          }
+          if (!alive || !clips.length){
+            if(alive)message("No playable video clips; see generation diagnostics above.");
             return;
           }
-          if (!generated?.ok || (!generated.blob && !generated.url))
-            throw new Error("Video generator returned no playable media");
-          state.url = generated.blob ? URL.createObjectURL(generated.blob) : generated.url;
-          if (generated.blob && generated.url?.startsWith("blob:"))
-            URL.revokeObjectURL(generated.url);
-          video.src = state.url;
-          audio.src = state.url; // decoded audio track, if one exists
-          video.load(); audio.load();
-          await video.play();
-          if (state.stopped) return;
-          audio.volume = 0;
-          audio.play().catch(() => {}); // some generated videos have no audio track
-          detail.textContent = prompt;
-          const started = performance.now();
-          const duration = Math.max(3000, Math.min(10000,
-            (Number.isFinite(video.duration) ? video.duration * 1000 : 6000)));
-          const tick = () => {
-            if (state.stopped) return;
-            const elapsed = performance.now() - started;
-            // 2 second fade-out at the end of each generated clip.
-            const fade = Math.max(0, Math.min(1, elapsed / 600,
-              (duration - elapsed) / 2000));
-            canvas.style.opacity = String(.76 * fade);
-            audio.volume = fade;
-            state.timer = elapsed >= duration ? setTimeout(() => {
-              canvas.style.opacity = ".76";
-              next();
-            }, 100) : setTimeout(tick, 50);
-          };
-          tick();
-        } catch (error) {
-          if (state.stopped) return;
-          detail.textContent = "Could not regenerate this prompt: " + error.message;
-          state.timer = setTimeout(next, 2500);
+          message(`Ready: ${clips.length} generated videos. Starting crossfades.`);
+          play(clips[0]);
+          frame();
+        } catch(error) {
+          if (alive) message("Spudzy video error: " + error.message);
+        }
+      }
+      run();
+      return stop;
+    }
+
+    // Prepare non-video memories on the welcome screen, without modifying app history.
+    const recapPreload = {
+      images:{ready:0,total:data.images.length,failed:0,state:"idle",items:[]},
+      music:{ready:0,total:asArray(data.music.songs).length,failed:0,state:"idle",items:[]},
+      spudzy:{ready:0,total:data.conversations.length,failed:0,state:"idle",items:[]}
+    };
+    const imageEngineState={promise:null, client:null, error:"",moduleNames:[], method:""};
+    const imageDiagnostics=new Map();
+    const imageModuleURL="https://alaricholt677.github.io/PKGS/Image-spud/Imagener.js";
+    function imageDiag(item,stage,message,extra={}) {
+      let history=imageDiagnostics.get(item) || [];
+      history.push({stage,message,...extra});
+      imageDiagnostics.set(item,history);
+      console.info("Image-Spud recap:",stage,message,extra);
+    }
+    function detailedImageError(item) {
+      const history=imageDiagnostics.get(item) || [];
+      const prompt=String(item?.prompt || item?.text || item?.title || "(none)");
+      return ["IMAGE-SPUD DIAGNOSTICS",
+        "Prompt: "+prompt,
+        "Image source: "+String(sourceForImage(item) || "none"),
+        "Module: "+imageModuleURL,
+        "Module status: "+(imageEngineState.client ? "loaded" : imageEngineState.error || "not loaded/processing"),
+        "Available exports: "+(imageEngineState.moduleNames.join(", ") || "not discovered"),
+        "Selected method: "+(imageEngineState.method || "none"),
+        "Browser: "+navigator.userAgent,
+        "Steps:",...history.map((x,i)=>`${i+1}. [${x.stage}] ${x.message}${x.error ? " | "+x.error : ""}${x.availableMethods ? " | available methods: "+x.availableMethods.join(", ") : ""}`)
+      ].join("\n");
+    }
+    function sourceForImage(item) {
+      if(typeof item==="string" && (/^data:image\//.test(item) || /^https?:\/\//.test(item)))return item;
+      // Old synthetic fixture /user.png was not a dependable image location.
+      // Resolve that fixture to an actual site asset without changing storage.
+      if(item?.id === "test-image-avatar")return "https://alaricholt677.github.io/search.svg";
+      if(item?.id === "test-image-icon")return "https://alaricholt677.github.io/win12-icon.svg";
+      const options=[item?.image,item?.imageUrl,item?.url,item?.src,item?.dataUrl,
+        item?.dataURL,item?.result?.url,item?.result?.imageUrl,
+        item?.result?.dataUrl,item?.output?.url,item?.imageData];
+      for(const v of options){
+        if(typeof v==="string" && (/^data:image\//.test(v) || /^https?:\/\//.test(v) || v.startsWith("/")))
+          return v.startsWith("/") ? "https://alaricholt677.github.io" + v : v;
+        if(v && typeof v==="object" && typeof v.url==="string")return v.url;
+      }
+      return null;
+    }
+    async function loadImageSpud() {
+      if(imageEngineState.client)return imageEngineState.client;
+      if(!imageEngineState.promise)imageEngineState.promise=import(
+        "https://alaricholt677.github.io/PKGS/Image-spud/Imagener.js"
+      ).then(module=>{
+        imageEngineState.moduleNames=Object.keys(module);
+        if(typeof module.ImageSpudHighPriest!=="function")
+          throw Error("ImageSpudHighPriest export unavailable");
+        imageEngineState.client=new module.ImageSpudHighPriest();
+        return imageEngineState.client;
+      }).catch(e=>{imageEngineState.error=e.message;return null;});
+      return imageEngineState.promise;
+    }
+    function imageResultURL(value, depth=0) {
+      if(depth>4 || value==null)return null;
+      if(typeof value==="string") {
+        const v=value.trim();
+        if(/^data:image\//.test(v) || /^blob:/.test(v) || /^https?:\/\//.test(v))return v;
+        if(v.startsWith("/"))return "https://alaricholt677.github.io"+v;
+        return null;
+      }
+      if(value instanceof Blob)return value.type.startsWith("image/") ? URL.createObjectURL(value) : null;
+      if(typeof HTMLCanvasElement!=="undefined" && value instanceof HTMLCanvasElement)return value.toDataURL("image/png");
+      if(typeof OffscreenCanvas!=="undefined" && value instanceof OffscreenCanvas)return null;
+      if(typeof HTMLImageElement!=="undefined" && value instanceof HTMLImageElement)return value.src;
+      if(Array.isArray(value))return value.map(v=>imageResultURL(v,depth+1)).find(Boolean) || null;
+      if(typeof value==="object") {
+        for(const k of ["dataUri","image","imageUrl","dataUrl","dataURL","url","src","blob","canvas","output","result","imageData","images","artifact"]){
+          if(k in value){const src=imageResultURL(value[k],depth+1);if(src)return src;}
+        }
+      }
+      return null;
+    }
+    function imageMethodInfo(priest) {
+      const available=new Map();
+      for(let obj=priest;obj && obj!==Object.prototype;obj=Object.getPrototypeOf(obj)){
+        for(const name of Object.getOwnPropertyNames(obj)){
+          if(name!=="constructor" && typeof priest[name]==="function")available.set(name,priest[name]);
+        }
+      }
+      return available;
+    }
+    async function generateSavedImage(item) {
+      const prompt=String(item?.prompt || item?.text || item?.title || "").trim();
+      if(!prompt)return null;
+      const priest=await loadImageSpud();
+      if(!priest){imageDiag(item,"module",imageEngineState.error || "Module failed to load");return null;}
+      const methods=imageMethodInfo(priest);
+      // Verified against the Image-Spud index.html Grimoire:
+      // const output = await priest.generate(prompt);
+      // const imageUrl = output.dataUri || output;
+      const method=methods.has("generate") ? "generate" : null;
+      imageEngineState.method=method || "";
+      imageDiag(item,"api", method ? `Using ${method}(prompt)` : "Documented method generate(prompt) is missing",{
+        availableMethods:[...methods.keys()]});
+      if(!method){
+        imageEngineState.error=`Imagener.js exposes [${[...methods.keys()].join(", ")}], but no compatible prompt-to-image method was confirmed.`;
+        return null;
+      }
+      try {
+        const result=await priest.generate(prompt);
+        const url=imageResultURL(result?.dataUri || result);
+        if(!url){
+          const resultShape=result && typeof result==="object" ? Object.keys(result).join(", ") : typeof result;
+          imageEngineState.error=`${method} returned ${resultShape}, but no browser-readable image was found`;
+          imageDiag(item,"unrecognized-result",imageEngineState.error);
+        } else imageDiag(item,"success",`${method} returned a readable image source`);
+        return url;
+      }catch(error){
+        imageEngineState.error=String(error?.message || error);
+        imageDiag(item,"generation",imageEngineState.error,{error:error?.stack || String(error)});
+        return null;
+      }
+    }
+    function loadImageAsset(url,timeout=12000) {
+      return new Promise((resolve,reject)=>{
+        const img=new Image();
+        const timer=setTimeout(()=>{img.onload=null;img.onerror=null;reject(Error("Image timeout"));},timeout);
+        img.onload=()=>{clearTimeout(timer);resolve(img);};
+        img.onerror=()=>{clearTimeout(timer);reject(Error("Image unavailable"));};
+        img.src=url;
+      });
+    }
+    addEventListener("pagehide",()=>{
+      for(const entry of recapPreload.images.items){
+        if(entry.origin==="Imagener.js" && entry.url?.startsWith("blob:"))
+          URL.revokeObjectURL(entry.url);
+      }
+    });
+    function playableSource(song) {
+      const candidate=song?.audioUrl || song?.audio || song?.url ||
+        song?.src || song?.file || song?.dataUrl || null;
+      return typeof candidate === "string" &&
+        (/^https?:\/\//.test(candidate) || /^data:audio\//.test(candidate) ||
+         candidate.startsWith("/") || candidate.startsWith("blob:")) ? candidate : null;
+    }
+    async function prepareOtherRecaps() {
+      // Preformat Spudzy transcripts synchronously in memory.
+      const chat=recapPreload.spudzy;chat.state="preparing";
+      for(const entry of data.conversations) {
+        const c=entry && typeof entry==="object" ? entry : {text:String(entry)};
+        const first=asArray(c.messages).find(x=>x && (x.content || x.text));
+        chat.items.push({...c, preview:String(first?.content || first?.text || c.text || c.title || "").slice(0,500)});
+        chat.ready++;
+      }
+      chat.state="ready";
+
+      // Full Image-Spud integration: regenerate saved prompts at boot using
+      // the documented generate(prompt) -> output.dataUri || output API.
+      // Existing image URLs remain a non-destructive fallback.
+      const images=recapPreload.images;images.state="preparing";
+      for(const item of data.images) {
+        const entry={item,url:null,ready:false,element:null,origin:"",error:""};
+        images.items.push(entry);
+        const saved=sourceForImage(item);
+        imageDiag(item,"preload","Starting original Image-Spud generation on website load");
+        const prompt=String(item?.prompt || item?.text || "").trim();
+        if(prompt){
+          const generated=await generateSavedImage(item);
+          if(generated){
+            try {
+              entry.element=await loadImageAsset(generated);
+              entry.url=generated;entry.origin="Imagener.js generate(prompt)";entry.ready=true;
+              imageDiag(item,"generated-image-loaded","Decoded returned dataUri successfully");
+            }catch(error){
+              entry.error=error.message;
+              imageDiag(item,"generated-image-load",error.message);
+              if(generated.startsWith("blob:"))URL.revokeObjectURL(generated);
+            }
+          }
+        }
+        if(!entry.ready && saved){
+          imageDiag(item,"fallback","Attempting saved image URL after generation yielded no readable image");
+          try {
+            entry.element=await loadImageAsset(saved);
+            entry.url=saved;entry.origin="saved image fallback";entry.ready=true;
+          }catch(error){entry.error=error.message;imageDiag(item,"fallback-load",error.message);}
+        }
+        if(entry.ready)images.ready++;
+        else images.failed++;
+      }
+      images.state="ready";
+    }
+    const MUSIC_SPUD_JS="https://alaricholt677.github.io/PKGS/music-spud/spudzy-music-ai.js";
+    const musicResource={state:"idle",error:"",promise:null};
+    function loadMusicSpudEngine() {
+      if(musicResource.promise)return musicResource.promise;
+      musicResource.state="loading";
+      musicResource.promise=new Promise(resolve=>{
+        const script=document.createElement("script");
+        script.src=MUSIC_SPUD_JS;
+        script.async=true;
+        script.onload=()=>{musicResource.state="loaded";resolve(true);};
+        script.onerror=()=>{musicResource.state="failed";
+          musicResource.error="Could not load hosted MusicSpudzy script";resolve(false);};
+        document.head.append(script);
+      });
+      return musicResource.promise;
+    }
+
+    const demoAudioURLs=new Set();
+    // A tiny deterministic WAV synthesizer for TEST DATA ONLY. This does not
+    // claim to invoke MusicSpudzy's composition engine or replace real songs.
+    function makeMusicTestWav(notes){
+      const sampleRate=16000, seconds=4;
+      const count=sampleRate*seconds;
+      const buffer=new ArrayBuffer(44+count*2);
+      const view=new DataView(buffer);
+      const writeText=(offset,text)=>{for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));};
+      writeText(0,"RIFF");view.setUint32(4,36+count*2,true);
+      writeText(8,"WAVE");writeText(12,"fmt ");
+      view.setUint32(16,16,true);view.setUint16(20,1,true);
+      view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);
+      view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);
+      view.setUint16(34,16,true);writeText(36,"data");
+      view.setUint32(40,count*2,true);
+      for(let i=0;i<count;i++){
+        const t=i/sampleRate, step=Math.min(notes.length-1,Math.floor(t*2));
+        const note=Number(notes[step]) || 220;
+        const local=(t*2)%1;
+        const attack=Math.min(1,local*24);
+        const decay=Math.min(1,(1-local)*8);
+        const envelope=attack*decay*Math.min(1,t*4)*Math.min(1,(seconds-t)*4);
+        const tone=.23*Math.sin(2*Math.PI*note*t)+.09*Math.sin(2*Math.PI*note*2*t);
+        const bass=.085*Math.sin(2*Math.PI*(note/2)*t);
+        const output=Math.max(-1,Math.min(1,(tone+bass)*envelope));
+        view.setInt16(44+i*2,Math.round(output*32767),true);
+      }
+      const url=URL.createObjectURL(new Blob([buffer],{type:"audio/wav"}));
+      demoAudioURLs.add(url);
+      return url;
+    }
+    addEventListener("pagehide",()=>{for(const url of demoAudioURLs)URL.revokeObjectURL(url);demoAudioURLs.clear();});
+
+    async function prepareMusicRecap() {
+      // Direct source, not relative to /wrap-up/.
+      // Music metadata stays available if the host script fails.
+      loadMusicSpudEngine().catch(error=>{
+        musicResource.state="failed";musicResource.error=error.message;
+      });
+      const music=recapPreload.music;music.state="preparing";
+      for(const raw of asArray(data.music.songs)) {
+        const item=raw && typeof raw==="object" ? raw : {title:String(raw)};
+        const source=item.id?.startsWith("test-music-") && Array.isArray(item.demoNotes)
+          ? makeMusicTestWav(item.demoNotes) : playableSource(item);
+        const entry={item,source,ready:false};music.items.push(entry);
+        if(!source){music.failed++;continue;}
+        // Metadata preload only, no audible playback until user clicks Start.
+        const audio=document.createElement("audio");
+        audio.preload="metadata";entry.audio=audio;
+        try {
+          await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error("audio timeout")),8000);
+            audio.onloadedmetadata=()=>{clearTimeout(timer);resolve();};
+            audio.onerror=()=>{clearTimeout(timer);reject(Error("audio unavailable"));};
+            audio.src=source;audio.load();
+          });
+          entry.ready=true;music.ready++;
+        }catch{music.failed++;}
+      }
+      music.state="ready";
+    }
+    function allRecapsReadyText() {
+      const im=recapPreload.images, mu=recapPreload.music, ch=recapPreload.spudzy;
+      return ` | Images ${im.ready}/${im.total} loaded`+
+        ` | Songs ${mu.ready}/${mu.total} ready`+
+        ` | Chats ${ch.ready}/${ch.total} prepared`;
+    }
+
+    function startImageBackground() {
+      const box=$("#imageRecapBackdrop");
+      const panel=$("#imageRecapDiagnostics");
+      const layers=Array.from(box.querySelectorAll("img"));
+      const story=$("#story");
+      const records=data.images;
+      const timers=new Set();
+      let live=true,index=0,top=0;
+      story.classList.add("image-recap-active");
+      box.hidden=false;panel.hidden=false;
+      panel.textContent="IMAGE-SPUD: Preparing saved images and generated prompts...";
+      const schedule=(fn,ms)=>{const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);};
+      async function next() {
+        if(!live)return;
+        if(!records.length){panel.textContent="No images saved in this browser.";return;}
+        const item=records[index++ % records.length];
+        let entry=recapPreload.images.items.find(x=>x.item===item);
+        // Wait for the normal preload first, so we do not generate the same image twice.
+        let waited=0;
+        while(live && !entry && waited<15000){await new Promise(r=>setTimeout(r,200));waited+=200;
+          entry=recapPreload.images.items.find(x=>x.item===item);}
+        if(!live)return;
+        if(entry && !entry.ready && recapPreload.images.state!=="ready"){
+          while(live && recapPreload.images.state!=="ready" && waited<45000){
+            await new Promise(r=>setTimeout(r,250));waited+=250;
+          }
+        }
+        if(!live)return;
+        let url=entry?.ready ? entry.url : null;
+        if(!url && !entry?.ready){
+          // If preloading failed, allow a targeted diagnostic retry.
+          imageDiag(item,"background","No preloaded image. Retrying Imagener.js on image page.");
+          url=await generateSavedImage(item);
+          if(url){
+            try {await loadImageAsset(url);
+              if(entry){entry.url=url;entry.ready=true;entry.origin="Image-Spud retry";}
+            }catch(error){imageDiag(item,"retry-image-decode",error.message);url=null;}
+          }
+        }
+        if(!live)return;
+        if(url){
+          try {
+            await loadImageAsset(url,12000);
+            if(!live)return;
+            const incoming=1-top, img=layers[incoming];
+            img.src=url;img.style.opacity=".66";
+            layers[top].style.opacity="0";
+            top=incoming;
+            panel.textContent=`IMAGE-SPUD | ${index}/${records.length} | `+
+              String(item?.title || item?.prompt || "Saved image")+"\n"+
+              `Source: ${entry?.origin || "generation/retry"} | Slider ready`;
+            schedule(next,4000);
+          }catch(error){imageDiag(item,"background-image",error.message);
+            panel.textContent=detailedImageError(item);
+            schedule(next,4500);}
+        }else{
+          panel.textContent=detailedImageError(item);
+          schedule(next,4500);
         }
       }
       next();
+      return ()=>{
+        live=false;timers.forEach(clearTimeout);timers.clear();
+        box.hidden=true;panel.hidden=true;
+        layers.forEach(img=>{img.style.opacity="0";img.removeAttribute("src");});
+        story.classList.remove("image-recap-active");
+      };
     }
+
+    function mountShowcase(parent, kind) {
+      endShowcase();
+      const box = createElement("div","recap-media");
+      const canvas = createElement("canvas");
+      canvas.width = 960; canvas.height = 540;
+      const caption = createElement("div","recap-caption");
+      const label = createElement("strong","","Loading memories");
+      const description = createElement("p");
+      caption.append(label,description); box.append(canvas,caption); parent.append(box);
+      const context = canvas.getContext("2d");
+      let alive = true, index = 0, timer = 0, frame = 0, objectUrl = null;
+      let player = null, picture = null, activeAudio = null;
+      const soundtrack = $("#wrapMusic");
+      const records = kind === "video" ? videoItems() :
+        kind === "images" ? data.images : recapPreload.spudzy.items;
+      function cleanupMedia() {
+        if (player) {player.pause();player.removeAttribute("src");player.load();player.remove();player=null;}
+        if (activeAudio) {activeAudio.pause();activeAudio.removeAttribute("src");activeAudio.load();activeAudio.remove();activeAudio=null;}
+        if (picture) {picture.remove();picture=null;}
+        if (objectUrl) {URL.revokeObjectURL(objectUrl);objectUrl=null;}
+      }
+      function timeoutNext(ms=5200) { timer = setTimeout(next,ms); }
+      async function next() {
+        if (!alive) return;
+        cleanupMedia();
+        if (!records.length) {
+          label.textContent = "No saved " + kind + " in this browser";
+          description.textContent = "This recap reads browser-local history. Public uploads need their own published index.";
+          return;
+        }
+        const record = records[index++ % records.length];
+        const item = record && typeof record === "object" ? record : {text:String(record)};
+        const prompt = String(item.prompt || item.originalPrompt || item.correctedPrompt || "");
+        label.textContent = String(item.title || item.name || (kind === "spudzy" ? "Original Spudzy conversation" : prompt || "Saved creation")).slice(0,150);
+        description.textContent = String(item.text || item.message || item.content || prompt || "Saved creation").slice(0,400);
+        box.style.opacity = "1";
+        if (kind === "images") {
+          const cached=recapPreload.images.items.find(entry=>entry.item===record);
+          const source=cached?.ready ? cached.url : sourceForImage(item);
+          if(source){
+            picture=createElement("img");
+            picture.alt=prompt || "Saved image";
+            picture.style.opacity="0";
+            picture.onload=()=>{if(alive && picture)picture.style.opacity=".78";};
+            picture.onerror=async()=>{
+              if(!alive)return;
+              description.textContent="Trying Image-Spud regeneration from saved prompt...";
+              const generated=cached?.ready ? cached.url : await generateSavedImage(item);
+              if(!alive || !picture)return;
+              if(generated && generated!==picture.src){
+                picture.onerror=()=>{if(alive)description.textContent="Image unavailable: "+(prompt || "unknown image")+"; "+imageEngineState.error;};
+                picture.src=generated;
+              }else description.textContent="Image unavailable: "+(prompt || "unknown image")+
+                (imageEngineState.error ? "; Image-Spud: "+imageEngineState.error : "");
+            };
+            picture.src=source;
+            box.insertBefore(picture,caption);
+            if(cached?.ready)description.textContent=String(prompt || cached.origin || "Saved image");
+          } else {
+            description.textContent="Saved prompt: "+(prompt || "No image data available")+
+              (imageEngineState.error ? " (Image-Spud: "+imageEngineState.error+")" : "");
+          }
+          timer=setTimeout(()=>{
+            if(picture)picture.style.opacity="0";
+            timeoutNext(1400);
+          },4000);
+        } else if (kind === "spudzy") {
+          const message = Array.isArray(item.messages) ? item.messages.find(x=>x && (x.content || x.text)) : null;
+          if (message) description.textContent = String(message.content || message.text).slice(0,400);
+          else if(item.preview) description.textContent=item.preview;
+          // Animated transcript, never synthetic chat replies.
+          context.clearRect(0,0,960,540);
+          context.fillStyle="#342676"; context.fillRect(0,0,960,540);
+          timer=setTimeout(()=>{box.style.opacity=".15";timeoutNext(1200);},4000);
+        }
+      }
+      showcaseCleanup=()=>{
+        alive=false;clearTimeout(timer);cancelAnimationFrame(frame);cleanupMedia();
+        if(soundtrack)soundtrack.volume=1;
+      };
+      next();
+    }
+
 
     function applyTheme(index) {
       const selected = themes[index % themes.length];
@@ -1593,6 +2239,14 @@
         ],
         selectedRating: creatorRating(),
         body: `${spudzyTotal} Spudzy moments survived the chaos.`,
+        scene: "spudzy"
+      });
+
+      result.push({
+        type: "spudzyRecap",
+        transition: "THE ORIGINAL SPUDZY",
+        title: "WHERE SPUDZY BEGAN",
+        body: "A living look back at your original Spudzy conversations, using the actual local history.",
         scene: "spudzy"
       });
 
@@ -1848,7 +2502,7 @@
     }
 
     function renderCurrentPage() {
-      stopVideoShowcase();
+      endShowcase();
       cancelAnimationFrame(lensAnimationFrame);
 
       const page = pages[currentPage];
@@ -2201,7 +2855,68 @@
       }
 
       root.append(content);
-      if (page.scene === "video") startVideoShowcase(content);
+      if (page.scene === "music") {
+        const panel=createElement("div","recap-music-panel glass");
+        const now=createElement("strong","","MusicSpudzy memories are ready");
+        const lyric=createElement("p","copy","Loading saved song metadata...");
+        const songAudio=document.createElement("audio");songAudio.style.display="none";
+        const replayMusic=document.createElement("button");
+        replayMusic.type="button";replayMusic.className="btn";
+        replayMusic.textContent="▶ Play / replay this song";
+        panel.append(now,lyric,replayMusic,songAudio);content.append(panel);
+        const entries=recapPreload.music.items;
+        panel.dataset.musicSource=MUSIC_SPUD_JS;
+        if(musicResource.state==="failed")lyric.textContent=musicResource.error;
+        let active=true, idx=0, handle, playingEntry=null;
+        replayMusic.addEventListener("click",()=>{
+          if(!playingEntry?.ready){
+            lyric.textContent+="\nThis song has no playable audio source.";
+            return;
+          }
+          songAudio.pause();songAudio.currentTime=0;
+          songAudio.volume=1;
+          songAudio.play().catch(error=>{lyric.textContent+="\nPlayback error: "+error.message;});
+        });
+        const bg=$("#wrapMusic");if(bg)bg.volume=.18;
+        const advance=()=>{
+          if(!active)return;
+          if(!entries.length){now.textContent="No saved songs";lyric.textContent="MusicSpudzy library is empty in this browser. Tap Install sample data on the welcome screen to hear temporary melodies.";return;}
+          const entry=entries[idx++ % entries.length];
+          playingEntry=entry;
+          const song=entry.item;
+          now.textContent=String(song.title || song.name || "Saved MusicSpudzy song");
+          lyric.textContent=String(song.lyrics || song.text || song.prompt || "No saved lyrics").slice(0,800);
+          songAudio.pause();songAudio.removeAttribute("src");
+          if(entry.ready){
+            songAudio.src=entry.source;songAudio.volume=1;
+            songAudio.play().catch(error=>{
+              lyric.textContent += "\nAudio playback blocked: "+error.message;
+            });
+          }else lyric.textContent+="\nNo playable audio source was found for this record.";
+          const fadeStart=performance.now();
+          clearInterval(handle);
+          handle=setInterval(()=>{
+            const elapsed=performance.now()-fadeStart;
+            if(entry.ready) songAudio.volume=Math.max(0,Math.min(1,(4000-elapsed)/1000));
+            panel.style.opacity=String(.5+.5*Math.max(0,Math.min(1,(4000-elapsed)/1000)));
+            if(elapsed>=4000){clearInterval(handle);panel.style.opacity="1";advance();}
+          },50);
+        };
+        showcaseCleanup=()=>{active=false;clearInterval(handle);songAudio.pause();songAudio.removeAttribute("src");if(bg)bg.volume=1;};
+        advance();
+      }
+      if (page.scene === "video") {
+        // The video is ONLY the full-page backdrop, not a card.
+        const matches = videoItems();
+        const caption = createElement("p","copy","The original Spudzy Vid engine regenerates every saved prompt before the montage starts.");
+        content.append(caption);
+        showcaseCleanup = startCrossfadeVideoShowcase(matches, content.querySelector(".story-title"), caption);
+      } else if (page.scene === "images") {
+        showcaseCleanup=startImageBackground();
+      } else if (page.type === "spudzyRecap") {
+        mountShowcase(content,"spudzy");
+      }
+
       renderProgress();
       renderNavigationDots();
       updateThreeObjects(page.scene);
@@ -3398,6 +4113,40 @@
     }
 
     function boot() {
+      // Begin generation immediately, before the visitor presses Start.
+      preloadSpudzyVideos();
+      prepareOtherRecaps().catch(error=>console.warn("Other recap preload:",error));
+      prepareMusicRecap().catch(error=>console.warn("Music recap preload:",error));
+      const installSamples = $("#installTestSamples");
+      const removeSamples = $("#removeTestSamples");
+      const sampleStatus = $("#testSamplesStatus");
+      sampleStatus.textContent = sampleVideos.length
+        ? "🧪 SAMPLE MODE ACTIVE: 3 video prompts, 2 images, 2 synthetic music clips, 2 conversations. Real records are untouched."
+        : "Sample data is OFF. Your real records are untouched.";
+      const baseStatus=sampleStatus.textContent;
+      const preloadProgress=setInterval(()=>{
+        if(!sampleStatus.isConnected){clearInterval(preloadProgress);return;}
+        const total=videoItems().length;
+        sampleStatus.textContent=baseStatus + allRecapsReadyText() + (videoPreload.state === "generating"
+          ? ` | Video generation: ${videoPreload.progress}/${total}`
+          : videoPreload.state === "ready" ? ` | ${videoPreload.progress} videos ready to play`
+          : videoPreload.state === "failed" ? ` | Video preload failed: ${videoPreload.error}` : "");
+        if(videoPreload.state !== "generating" &&
+           recapPreload.images.state === "ready" &&
+           recapPreload.music.state === "ready") clearInterval(preloadProgress);
+      },250);
+      installSamples.addEventListener("click", () => {
+        try {
+          localStorage.setItem(TEST_KEY, JSON.stringify(makeTestSamples()));
+          location.reload();
+        } catch(error) {
+          sampleStatus.textContent = "Could not store test samples: " + error.message;
+        }
+      });
+      removeSamples.addEventListener("click", () => {
+        localStorage.removeItem(TEST_KEY);
+        location.reload();
+      });
       pages = buildPages();
 
       $("#previewSpudzy").textContent =
@@ -3441,11 +4190,7 @@
       $("#startButton").addEventListener(
         "click",
         () => {
-          const music = $("#wrapMusic");
-          music.currentTime = 0;
-          music.play().catch(error => {
-            console.warn("Wrap-up music could not start:", error);
-          });
+          $("#wrapMusic").play().catch(error => console.warn("Wrap music:", error));
           $("#welcome").classList.add("hidden");
           $("#story").classList.remove("hidden");
 

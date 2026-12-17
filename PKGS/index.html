@@ -1,82 +1,2055 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10121d">
 
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #dfe9f3, #ffffff);
-            font-family: "Segoe UI", sans-serif;
-            overflow: hidden;
-        }
+<title>Spudzy Hub | Your Creative Universe</title>
 
-        .card {
-            backdrop-filter: blur(25px);
-            background: rgba(255, 255, 255, 0.35);
-            border-radius: 30px;
-            padding: 60px 80px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
-            text-align: center;
-            animation: fadeIn 1.2s ease;
-        }
+<style>
+:root {
+    --bg: #f3f5fb;
+    --surface: rgba(255,255,255,.76);
+    --surface-solid: #ffffff;
+    --surface-hover: rgba(255,255,255,.95);
+    --text: #171927;
+    --muted: #74798d;
+    --border: rgba(90,100,145,.12);
+    --accent: #7955f6;
+    --accent-light: rgba(121,85,246,.12);
+    --shadow: 0 12px 40px rgba(35,40,90,.07);
+    --sidebar: 265px;
+}
 
-        h1 {
-            font-size: 48px;
-            margin-bottom: 40px;
-            font-weight: 600;
-            color: #222;
-            letter-spacing: 1px;
-        }
+body.dark {
+    --bg: #0c0e18;
+    --surface: rgba(23,26,43,.82);
+    --surface-solid: #191c2e;
+    --surface-hover: rgba(42,45,67,.95);
+    --text: #f5f5ff;
+    --muted: #969bb3;
+    --border: rgba(255,255,255,.09);
+    --accent: #a58aff;
+    --accent-light: rgba(165,138,255,.15);
+    --shadow: 0 12px 45px rgba(0,0,0,.18);
+}
 
-        .links {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
+* {
+    box-sizing: border-box;
+}
 
-        a {
-            text-decoration: none;
-            font-size: 22px;
-            padding: 18px 30px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            color: #111;
-            transition: all 0.25s ease;
-        }
+html {
+    scroll-behavior: smooth;
+}
 
-        a:hover {
-            background: rgba(255, 255, 255, 0.9);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .3s,color .3s;
+}
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+button, a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.blob {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .16;
+    animation: float 18s infinite alternate ease-in-out;
+}
+
+.blob.one {
+    background: #7752ff;
+    top: -220px;
+    right: -140px;
+}
+
+.blob.two {
+    background: #23bbff;
+    bottom: -230px;
+    left: 15%;
+    animation-delay: -6s;
+}
+
+.blob.three {
+    background: #ef75b8;
+    top: 45%;
+    right: 5%;
+    opacity: .09;
+    animation-delay: -10s;
+}
+
+@keyframes float {
+    to {
+        transform: translate(90px,70px);
+    }
+}
+
+/* LAYOUT */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar);
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    backdrop-filter: blur(25px);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 17px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transition: transform .3s;
+    z-index: 30;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 5px 12px 35px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#815dff,#c07cff);
+    color: white;
+    font-size: 25px;
+    box-shadow: 0 8px 25px rgba(130,90,255,.3);
+}
+
+.brand h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.brand small {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.7px;
+    margin: 22px 14px 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.nav-item {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-radius: 13px;
+    margin-bottom: 3px;
+    transition: .2s;
+}
+
+.nav-item:hover {
+    background: var(--accent-light);
+    color: var(--text);
+}
+
+.nav-item.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.nav-icon {
+    font-size: 19px;
+    width: 24px;
+    text-align: center;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+}
+
+.sidebar-version {
+    text-align: center;
+    padding-top: 18px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* MAIN AREA */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 29px clamp(20px,4vw,65px) 70px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 38px;
+}
+
+.top-title {
+    font-weight: 700;
+    font-size: 17px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search {
+    position: relative;
+    width: min(340px,38vw);
+}
+
+.search input {
+    border: 1px solid var(--border);
+    outline: none;
+    width: 100%;
+    padding: 13px 72px 13px 42px;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    transition: .2s;
+}
+
+.search input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-light);
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    color: var(--muted);
+}
+
+.shortcut {
+    position: absolute;
+    right: 12px;
+    top: 11px;
+    background: var(--accent-light);
+    color: var(--muted);
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.icon-button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    transition: .2s;
+}
+
+.icon-button:hover {
+    background: var(--accent-light);
+}
+
+.mobile-menu {
+    display: none;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at 85% 25%,rgba(255,255,255,.22),transparent 35%),
+        linear-gradient(120deg,#5435ca,#8258eb 55%,#ae75f4);
+    color: white;
+    padding: clamp(30px,5vw,60px);
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 18px 50px rgba(101,63,220,.17);
+}
+
+.hero-content {
+    max-width: 560px;
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.24);
+    padding: 9px 13px;
+    border-radius: 30px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    margin: 0 0 15px;
+    font-size: clamp(32px,4vw,52px);
+    line-height: 1.12;
+    letter-spacing: -1.3px;
+}
+
+.hero p {
+    line-height: 1.7;
+    opacity: .84;
+    margin: 0 0 25px;
+    font-size: 15px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.primary-button,
+.secondary-button {
+    border: 0;
+    border-radius: 12px;
+    padding: 13px 19px;
+    font-weight: 700;
+    transition: transform .2s;
+}
+
+.primary-button {
+    background: white;
+    color: #5636c9;
+}
+
+.secondary-button {
+    color: white;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.2);
+}
+
+.primary-button:hover,
+.secondary-button:hover {
+    transform: translateY(-3px);
+}
+
+.hero-art {
+    position: absolute;
+    right: -30px;
+    top: -20px;
+    width: 310px;
+    height: 310px;
+    border-radius: 80px;
+    border: 1px solid rgba(255,255,255,.28);
+    transform: rotate(25deg);
+    background: linear-gradient(140deg,rgba(255,255,255,.18),transparent);
+}
+
+.hero-art::before,
+.hero-art::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 65px;
+    inset: 45px;
+}
+
+.hero-art::after {
+    inset: 95px;
+    background: rgba(255,255,255,.1);
+}
+
+/* STATS */
+
+.stats {
+    margin: 25px 0 38px;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+}
+
+.stat {
+    padding: 21px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    background: var(--accent-light);
+}
+
+.stat strong {
+    display: block;
+    font-size: 23px;
+}
+
+.stat span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* CONTENT */
+
+.section {
+    margin-bottom: 43px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+.section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    letter-spacing: -.5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.text-button {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 16px;
+    border-radius: 11px;
+    transition: .2s;
+}
+
+.tab.active,
+.tab:hover {
+    background: var(--accent);
+    color: white;
+}
+
+/* APPLICATION CARDS */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(235px,1fr));
+    gap: 19px;
+}
+
+.app-card {
+    min-width: 0;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 21px;
+    padding: 24px;
+    transition: transform .23s,box-shadow .23s,border-color .23s;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.app-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 45px rgba(60,50,110,.13);
+    border-color: var(--accent);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.app-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    background: var(--app-color,#7955f6);
+    background: linear-gradient(145deg,
+        var(--app-color,#7955f6),
+        var(--app-color-end,#b394ff));
+    color: white;
+    box-shadow: 0 9px 22px rgba(0,0,0,.09);
+}
+
+.favorite {
+    border: 0;
+    background: var(--accent-light);
+    color: var(--muted);
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+.favorite.saved {
+    color: #edaa26;
+}
+
+.app-category {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.app-card h3 {
+    margin: 10px 0;
+    font-size: 18px;
+}
+
+.app-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 22px;
+    flex: 1;
+}
+
+.app-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    gap: 10px;
+}
+
+.app-status {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.app-status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #37c897;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.open-button {
+    background: var(--accent-light);
+    border: 0;
+    color: var(--accent);
+    font-weight: 700;
+    border-radius: 9px;
+    padding: 9px 13px;
+}
+
+.open-button:hover {
+    background: var(--accent);
+    color: white;
+}
+
+/* EMPTY STATES */
+
+.empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 65px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 20px;
+    color: var(--muted);
+}
+
+.empty-icon {
+    font-size: 43px;
+    margin-bottom: 13px;
+}
+
+.empty h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+/* RECENT */
+
+.recent-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(235px,1fr));
+    gap: 14px;
+}
+
+.recent-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 15px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    transition: .2s;
+}
+
+.recent-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.recent-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: var(--app-color,#7955f6);
+    font-size: 22px;
+}
+
+.recent-item strong {
+    display: block;
+    font-size: 13px;
+}
+
+.recent-item small {
+    color: var(--muted);
+}
+
+/* PALETTE */
+
+.palette-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,6,15,.64);
+    backdrop-filter: blur(9px);
+    z-index: 100;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(15vh,110px) 20px 20px;
+}
+
+.palette-overlay.visible {
+    display: flex;
+}
+
+.palette {
+    width: min(570px,100%);
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 30px 100px rgba(0,0,0,.3);
+}
+
+.palette input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    padding: 23px;
+    background: transparent;
+    color: var(--text);
+    font-size: 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.palette-results {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.palette-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 13px;
+    border: 0;
+    color: var(--text);
+    background: transparent;
+    border-radius: 11px;
+    padding: 12px;
+    text-align: left;
+}
+
+.palette-item:hover,
+.palette-item.selected {
+    background: var(--accent-light);
+}
+
+.palette-item span:nth-child(2) {
+    flex: 1;
+}
+
+.palette-item small {
+    color: var(--muted);
+}
+
+.palette-footer {
+    padding: 13px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px;
+    border-top: 1px solid var(--border);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    :root {
+        --sidebar: 225px;
+    }
+
+    .main {
+        padding: 25px;
+    }
+
+    .stats {
+        gap: 10px;
+    }
+}
+
+@media(max-width:800px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: 20px 0 60px rgba(0,0,0,.15);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .mobile-menu {
+        display: grid;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(max-width:560px) {
+    .main {
+        padding: 18px 15px 35px;
+    }
+
+    .topbar {
+        margin-bottom: 23px;
+    }
+
+    .top-title {
+        display: none;
+    }
+
+    .top-actions {
+        flex: 1;
+    }
+
+    .search {
+        flex: 1;
+        width: auto;
+    }
+
+    .shortcut {
+        display: none;
+    }
+
+    .search input {
+        padding-right: 12px;
+    }
+
+    .hero {
+        padding: 32px 25px;
+        min-height: 290px;
+    }
+
+    .hero-art {
+        opacity: .25;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stat {
+        padding: 13px 18px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 20px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
 </head>
+
 <body>
-    <div class="card">
-        <h1>Welcome</h1>
-        <div class="links">
-            <a href="./spudzy">Spudzy the Chef AI</a>
-            <a href="./winui3">WinUI3 Kit Documentation</a>
-            <a href="./spudzy-vid">Spudzy Video Genrator</a>
-            <a href="./encoder">Custom Hash Encoder</a>
-            <a href="./AllSpudzys">All Spudzy Models Used In A UI</a>
-            <a href="./music-spud">Music Spudzy Model</a>
-            <a href="./Image-spud">Image spudzy Model</a>
-            <a href="./capturer">Snapshot Package</a>
+
+<div class="background" aria-hidden="true">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="blob three"></div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+            <h2>Spudzy Hub</h2>
+            <small>CREATIVE SPACE</small>
         </div>
     </div>
+
+    <div class="nav-label">Workspace</div>
+
+    <button class="nav-item active" data-view="home">
+        <span class="nav-icon">⌂</span>
+        Overview
+    </button>
+
+    <button class="nav-item" data-view="all">
+        <span class="nav-icon">▦</span>
+        All Applications
+    </button>
+
+    <button class="nav-item" data-view="favorites">
+        <span class="nav-icon">★</span>
+        Favorites
+    </button>
+
+    <button class="nav-item" data-view="recent">
+        <span class="nav-icon">◷</span>
+        Recently Opened
+    </button>
+
+    <div class="nav-label">Explore</div>
+
+    <div id="categoryNavigation"></div>
+
+    <div class="sidebar-bottom">
+
+        <button class="nav-item" id="themeSidebar">
+            <span class="nav-icon">◐</span>
+            <span>Toggle Theme</span>
+        </button>
+
+        <button class="nav-item" id="commandSidebar">
+            <span class="nav-icon">⌕</span>
+            Quick Launcher
+        </button>
+
+        <div class="sidebar-version">
+            SPUDZY HUB • YOUR WORKSPACE
+        </div>
+
+    </div>
+</aside>
+
+<!-- MAIN -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div style="display:flex;align-items:center;gap:15px">
+
+            <button
+                class="icon-button mobile-menu"
+                id="menuButton"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="top-title" id="pageTitle">
+                Overview
+            </div>
+
+        </div>
+
+        <div class="top-actions">
+
+            <div class="search">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Search applications..."
+                    aria-label="Search applications"
+                    autocomplete="off">
+
+                <span class="shortcut">Ctrl K</span>
+            </div>
+
+            <button
+                class="icon-button"
+                id="themeButton"
+                aria-label="Toggle color theme"
+                title="Toggle theme">
+                ◐
+            </button>
+
+        </div>
+    </header>
+
+    <!-- DYNAMIC PAGE -->
+
+    <div id="pageContent"></div>
+
+    <footer class="footer">
+        Made for creativity ✦ Spudzy Hub
+    </footer>
+
+</main>
+</div>
+
+<!-- COMMAND PALETTE -->
+
+<div
+    class="palette-overlay"
+    id="paletteOverlay"
+    role="presentation">
+
+    <div
+        class="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick application launcher">
+
+        <input
+            id="paletteInput"
+            placeholder="Where would you like to go?"
+            aria-label="Find an application"
+            autocomplete="off">
+
+        <div
+            class="palette-results"
+            id="paletteResults">
+        </div>
+
+        <div class="palette-footer">
+            ↑ ↓ Navigate &nbsp; Enter Open &nbsp; Esc Close
+        </div>
+
+    </div>
+</div>
+
+<script>
+"use strict";
+
+/*
+==================================================
+SPUDZY HUB APPLICATION REGISTRY
+==================================================
+
+TO ADD AN APPLICATION:
+
+1. Copy an object below.
+2. Give it a unique id.
+3. Change its name, description, URL and category.
+4. Optionally choose an icon and colors.
+
+The hub automatically creates:
+- Application cards
+- Search entries
+- Category navigation
+- Category filters
+- Favorites support
+- Recent activity support
+- Command palette results
+
+No additional HTML is required.
+
+==================================================
+*/
+
+const APPS = [
+
+    {
+        id: "spudzy",
+        name: "Spudzy the Chef AI",
+        description: "Meet Spudzy, your creative culinary AI companion.",
+        url: "./spudzy",
+        category: "Artificial Intelligence",
+        icon: "👨‍🍳",
+        color: "#ff8855",
+        colorEnd: "#ffbf70",
+        featured: true
+    },
+
+    {
+        id: "winui3",
+        name: "WinUI3 Kit Documentation",
+        description: "Explore UI components, documentation and development resources.",
+        url: "./winui3",
+        category: "Development",
+        icon: "🪟",
+        color: "#3986ff",
+        colorEnd: "#70c3ff",
+        featured: true
+    },
+
+    {
+        id: "spudzy-vid",
+        name: "Spudzy Video Generator",
+        description: "Explore the Spudzy video generation workspace.",
+        url: "./spudzy-vid",
+        category: "Creative Tools",
+        icon: "🎬",
+        color: "#9856f8",
+        colorEnd: "#d18aff",
+        featured: true
+    },
+
+    {
+        id: "encoder",
+        name: "Custom Hash Encoder",
+        description: "Access your custom hashing and encoding utilities.",
+        url: "./encoder",
+        category: "Utilities",
+        icon: "🔐",
+        color: "#16a5a9",
+        colorEnd: "#62ddd0"
+    },
+
+    {
+        id: "all-spudzys",
+        name: "All Spudzy Models",
+        description: "Explore the collection of Spudzy AI models in one interface.",
+        url: "./AllSpudzys",
+        category: "Artificial Intelligence",
+        icon: "🧠",
+        color: "#7052ea",
+        colorEnd: "#b58cff",
+        featured: true
+    },
+
+    {
+        id: "music-spud",
+        name: "Music Spudzy",
+        description: "Explore the music-focused Spudzy model and its interface.",
+        url: "./music-spud",
+        category: "Creative Tools",
+        icon: "🎵",
+        color: "#ed4ca4",
+        colorEnd: "#ff91c6"
+    },
+
+    {
+        id: "image-spud",
+        name: "Image Spudzy",
+        description: "Experiment with the image-focused Spudzy model.",
+        url: "./Image-spud",
+        category: "Creative Tools",
+        icon: "🎨",
+        color: "#e99130",
+        colorEnd: "#f6d16c"
+    },
+
+    {
+        id: "capturer",
+        name: "Snapshot Package",
+        description: "Explore the snapshot capture package and its tools.",
+        url: "./capturer",
+        category: "Utilities",
+        icon: "📸",
+        color: "#27a87c",
+        colorEnd: "#7bdeb0"
+    }
+
+];
+
+/*
+==================================================
+SETTINGS AND STATE
+==================================================
+*/
+
+const SETTINGS_KEY = "spudzy-hub-settings-v1";
+
+function loadSettings() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(SETTINGS_KEY)
+        );
+
+        if (!saved || typeof saved !== "object") {
+            return {};
+        }
+
+        return saved;
+    } catch {
+        return {};
+    }
+}
+
+const settings = loadSettings();
+
+const validIds = new Set(APPS.map(app => app.id));
+
+const state = {
+    view: "home",
+    category: "All",
+    search: "",
+    paletteSearch: "",
+    paletteIndex: 0,
+    favorites: Array.isArray(settings.favorites)
+        ? settings.favorites.filter(id => validIds.has(id))
+        : [],
+    recent: Array.isArray(settings.recent)
+        ? settings.recent.filter(id => validIds.has(id)).slice(0, 20)
+        : [],
+    dark: typeof settings.dark === "boolean"
+        ? settings.dark
+        : window.matchMedia(
+            "(prefers-color-scheme: dark)"
+        ).matches
+};
+
+function saveSettings() {
+    try {
+        localStorage.setItem(
+            SETTINGS_KEY,
+            JSON.stringify({
+                favorites: state.favorites,
+                recent: state.recent,
+                dark: state.dark
+            })
+        );
+    } catch {
+        // Storage can be unavailable in private browsing.
+    }
+}
+
+/*
+==================================================
+DOM REFERENCES
+==================================================
+*/
+
+const pageContent = document.getElementById("pageContent");
+const pageTitle = document.getElementById("pageTitle");
+const searchInput = document.getElementById("searchInput");
+const sidebar = document.getElementById("sidebar");
+const categoryNavigation = document.getElementById(
+    "categoryNavigation"
+);
+
+const paletteOverlay = document.getElementById(
+    "paletteOverlay"
+);
+
+const paletteInput = document.getElementById(
+    "paletteInput"
+);
+
+const paletteResults = document.getElementById(
+    "paletteResults"
+);
+
+const menuButton = document.getElementById("menuButton");
+
+/*
+==================================================
+HELPERS
+==================================================
+*/
+
+function escapeHTML(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function appById(id) {
+    return APPS.find(app => app.id === id);
+}
+
+function categories() {
+    return [...new Set(APPS.map(app => app.category))];
+}
+
+function isFavorite(id) {
+    return state.favorites.includes(id);
+}
+
+function appMatches(app, query) {
+    const text = [
+        app.name,
+        app.description,
+        app.category,
+        app.id
+    ].join(" ").toLowerCase();
+
+    return text.includes(query.toLowerCase().trim());
+}
+
+function categoryIcon(category) {
+    const icons = {
+        "Artificial Intelligence": "✧",
+        "Creative Tools": "✿",
+        "Development": "⌘",
+        "Utilities": "⚙"
+    };
+
+    return icons[category] || "◇";
+}
+
+function appStyle(app) {
+    return `--app-color:${escapeHTML(app.color || "#7955f6")};` +
+           `--app-color-end:${escapeHTML(app.colorEnd || "#b394ff")}`;
+}
+
+/*
+==================================================
+NAVIGATION
+==================================================
+*/
+
+function navigate(view, category = "All") {
+    state.view = view;
+    state.category = category;
+    state.search = "";
+    searchInput.value = "";
+
+    closeSidebar();
+    render();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function openApp(id) {
+    const app = appById(id);
+
+    if (!app) return;
+
+    state.recent = [
+        id,
+        ...state.recent.filter(item => item !== id)
+    ].slice(0, 20);
+
+    saveSettings();
+
+    // Preserve normal same-tab navigation.
+    window.location.assign(app.url);
+}
+
+function toggleFavorite(id) {
+    if (!appById(id)) return;
+
+    if (isFavorite(id)) {
+        state.favorites = state.favorites.filter(
+            item => item !== id
+        );
+    } else {
+        state.favorites.push(id);
+    }
+
+    saveSettings();
+    render();
+}
+
+function setTheme(dark) {
+    state.dark = dark;
+
+    document.body.classList.toggle("dark", dark);
+
+    document.querySelector(
+        'meta[name="theme-color"]'
+    ).setAttribute(
+        "content",
+        dark ? "#0c0e18" : "#f3f5fb"
+    );
+
+    saveSettings();
+}
+
+function toggleTheme() {
+    setTheme(!state.dark);
+}
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+}
+
+/*
+==================================================
+RENDERING: SIDEBAR
+==================================================
+*/
+
+function renderSidebar() {
+    categoryNavigation.innerHTML = categories().map(
+        category => `
+            <button
+                class="nav-item"
+                data-view="category"
+                data-category="${escapeHTML(category)}">
+
+                <span class="nav-icon">
+                    ${categoryIcon(category)}
+                </span>
+
+                ${escapeHTML(category)}
+            </button>
+        `
+    ).join("");
+
+    document.querySelectorAll(".nav-item[data-view]")
+        .forEach(button => {
+
+            const active =
+                button.dataset.view === state.view &&
+                (
+                    state.view !== "category" ||
+                    button.dataset.category === state.category
+                );
+
+            button.classList.toggle("active", active);
+        });
+}
+
+/*
+==================================================
+RENDERING: APP CARDS
+==================================================
+*/
+
+function renderCard(app) {
+    const favorite = isFavorite(app.id);
+
+    return `
+        <article class="app-card">
+
+            <div class="card-top">
+
+                <div
+                    class="app-icon"
+                    style="${appStyle(app)}"
+                    aria-hidden="true">
+                    ${escapeHTML(app.icon || "✦")}
+                </div>
+
+                <button
+                    class="favorite ${favorite ? "saved" : ""}"
+                    data-favorite="${escapeHTML(app.id)}"
+                    aria-label="${favorite ? "Remove" : "Add"} ${escapeHTML(app.name)} ${favorite ? "from" : "to"} favorites"
+                    aria-pressed="${favorite}"
+                    title="Toggle favorite">
+                    ${favorite ? "★" : "☆"}
+                </button>
+
+            </div>
+
+            <div class="app-category">
+                ${escapeHTML(app.category)}
+            </div>
+
+            <h3>${escapeHTML(app.name)}</h3>
+
+            <p>${escapeHTML(app.description)}</p>
+
+            <div class="app-bottom">
+
+                <span class="app-status">Available</span>
+
+                <button
+                    class="open-button"
+                    data-open="${escapeHTML(app.id)}">
+                    Open ↗
+                </button>
+
+            </div>
+
+        </article>
+    `;
+}
+
+function renderGrid(apps, emptyMessage = "No applications found") {
+    if (!apps.length) {
+        return `
+            <div class="grid">
+                <div class="empty">
+                    <div class="empty-icon">⌕</div>
+                    <h3>${escapeHTML(emptyMessage)}</h3>
+                    <p>Try another search or category.</p>
+                </div>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="grid">
+            ${apps.map(renderCard).join("")}
+        </div>
+    `;
+}
+
+function sectionHeading(title, subtitle, action = "") {
+    return `
+        <div class="section-heading">
+            <div>
+                <h2>${escapeHTML(title)}</h2>
+                <p>${escapeHTML(subtitle)}</p>
+            </div>
+
+            ${action ? `
+                <button
+                    class="text-button"
+                    data-view="all">
+                    ${escapeHTML(action)} →
+                </button>
+            ` : ""}
+        </div>
+    `;
+}
+
+/*
+==================================================
+RENDERING: HOME
+==================================================
+*/
+
+function renderHome() {
+    const featured = APPS.filter(app => app.featured);
+
+    const recentApps = state.recent
+        .map(appById)
+        .filter(Boolean)
+        .slice(0, 4);
+
+    pageContent.innerHTML = `
+
+        <section class="hero">
+
+            <div class="hero-art" aria-hidden="true"></div>
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    ✦ Welcome to your universe
+                </span>
+
+                <h1>
+                    Everything creative.<br>
+                    One beautiful space.
+                </h1>
+
+                <p>
+                    Discover your applications, explore your
+                    AI projects, and jump straight into
+                    whatever inspires you.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <button
+                        class="primary-button"
+                        data-view="all">
+                        Explore Applications →
+                    </button>
+
+                    <button
+                        class="secondary-button"
+                        data-palette="open">
+                        Quick Launch ⌕
+                    </button>
+
+                </div>
+            </div>
+
+        </section>
+
+        <div class="stats">
+
+            <div class="stat">
+                <div class="stat-icon">▦</div>
+                <div>
+                    <strong>${APPS.length}</strong>
+                    <span>Total Applications</span>
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-icon">✧</div>
+                <div>
+                    <strong>${categories().length}</strong>
+                    <span>Categories</span>
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-icon">★</div>
+                <div>
+                    <strong>${state.favorites.length}</strong>
+                    <span>Your Favorites</span>
+                </div>
+            </div>
+
+        </div>
+
+        <section class="section">
+
+            ${sectionHeading(
+                "Featured Applications",
+                "Handpicked highlights from your workspace.",
+                "View all"
+            )}
+
+            ${renderGrid(featured.length ? featured : APPS.slice(0,4))}
+
+        </section>
+
+        ${recentApps.length ? `
+
+            <section class="section">
+
+                ${sectionHeading(
+                    "Continue Exploring",
+                    "Pick up where you left off."
+                )}
+
+                <div class="recent-list">
+                    ${recentApps.map(renderRecentItem).join("")}
+                </div>
+
+            </section>
+
+        ` : ""}
+
+        <section class="section">
+
+            ${sectionHeading(
+                "Discover Everything",
+                "Every tool, model and project in one place.",
+                "View all"
+            )}
+
+            ${renderGrid(APPS)}
+
+        </section>
+    `;
+}
+
+/*
+==================================================
+RENDERING: RECENT ACTIVITY
+==================================================
+*/
+
+function renderRecentItem(app) {
+    return `
+        <button
+            class="recent-item"
+            data-open="${escapeHTML(app.id)}">
+
+            <span
+                class="recent-icon"
+                style="${appStyle(app)}"
+                aria-hidden="true">
+                ${escapeHTML(app.icon)}
+            </span>
+
+            <span>
+                <strong>${escapeHTML(app.name)}</strong>
+                <small>${escapeHTML(app.category)}</small>
+            </span>
+
+        </button>
+    `;
+}
+
+/*
+==================================================
+RENDERING: ALL OTHER VIEWS
+==================================================
+*/
+
+function renderCollection() {
+    let apps = [...APPS];
+
+    let title = "All Applications";
+    let subtitle = "Explore your entire creative workspace.";
+
+    if (state.view === "favorites") {
+        title = "Your Favorites";
+        subtitle = "Your personally saved applications.";
+
+        apps = apps.filter(app => isFavorite(app.id));
+    }
+
+    if (state.view === "recent") {
+        title = "Recently Opened";
+        subtitle = "Applications you've launched from this hub.";
+
+        apps = state.recent
+            .map(appById)
+            .filter(Boolean);
+    }
+
+    if (state.view === "category") {
+        title = state.category;
+        subtitle = "Applications in this category.";
+
+        apps = apps.filter(
+            app => app.category === state.category
+        );
+    }
+
+    if (state.view === "all") {
+        title = "All Applications";
+
+        if (state.category !== "All") {
+            apps = apps.filter(
+                app => app.category === state.category
+            );
+        }
+    }
+
+    if (state.search) {
+        apps = apps.filter(
+            app => appMatches(app, state.search)
+        );
+    }
+
+    const showTabs = state.view === "all";
+
+    pageContent.innerHTML = `
+
+        <section class="section">
+
+            ${sectionHeading(
+                title,
+                subtitle + " " + apps.length + " available."
+            )}
+
+            ${showTabs ? `
+
+                <div class="tabs" id="filterTabs">
+
+                    ${["All",...categories()].map(category => `
+
+                        <button
+                            class="tab ${state.category === category ? "active" : ""}"
+                            data-filter="${escapeHTML(category)}">
+                            ${escapeHTML(category)}
+                        </button>
+
+                    `).join("")}
+
+                </div>
+
+            ` : ""}
+
+            ${renderGrid(
+                apps,
+                state.view === "favorites"
+                    ? "No favorites yet"
+                    : state.view === "recent"
+                    ? "Nothing opened yet"
+                    : "No matching applications"
+            )}
+
+        </section>
+    `;
+}
+
+/*
+==================================================
+MAIN RENDER FUNCTION
+==================================================
+*/
+
+function render() {
+    renderSidebar();
+
+    const titles = {
+        home: "Overview",
+        all: "All Applications",
+        favorites: "Favorites",
+        recent: "Recently Opened",
+        category: state.category
+    };
+
+    pageTitle.textContent = titles[state.view] || "Overview";
+
+    if (state.view === "home" && !state.search) {
+        renderHome();
+    } else {
+        if (state.view === "home" && state.search) {
+            state.view = "all";
+            state.category = "All";
+        }
+
+        renderCollection();
+    }
+}
+
+/*
+==================================================
+COMMAND PALETTE
+==================================================
+*/
+
+function openPalette() {
+    paletteOverlay.classList.add("visible");
+
+    state.paletteSearch = "";
+    state.paletteIndex = 0;
+
+    paletteInput.value = "";
+
+    renderPalette();
+
+    requestAnimationFrame(() => paletteInput.focus());
+}
+
+function closePalette() {
+    paletteOverlay.classList.remove("visible");
+    searchInput.focus();
+}
+
+function paletteMatches() {
+    return APPS.filter(
+        app => appMatches(app, state.paletteSearch)
+    );
+}
+
+function renderPalette() {
+    const matches = paletteMatches();
+
+    if (state.paletteIndex >= matches.length) {
+        state.paletteIndex = Math.max(0,matches.length - 1);
+    }
+
+    paletteResults.innerHTML = matches.length
+        ? matches.map((app,index) => `
+
+            <button
+                class="palette-item ${index === state.paletteIndex ? "selected" : ""}"
+                data-open="${escapeHTML(app.id)}">
+
+                <span
+                    class="recent-icon"
+                    style="${appStyle(app)}"
+                    aria-hidden="true">
+                    ${escapeHTML(app.icon)}
+                </span>
+
+                <span>
+                    ${escapeHTML(app.name)}
+                </span>
+
+                <small>${escapeHTML(app.category)}</small>
+
+            </button>
+
+        `).join("")
+        : `
+            <div class="empty">
+                <h3>No matches</h3>
+                <p>Try searching something else.</p>
+            </div>
+        `;
+}
+
+/*
+==================================================
+EVENT DELEGATION
+==================================================
+*/
+
+document.addEventListener("click", event => {
+
+    const favorite = event.target.closest("[data-favorite]");
+
+    if (favorite) {
+        toggleFavorite(favorite.dataset.favorite);
+        return;
+    }
+
+    const open = event.target.closest("[data-open]");
+
+    if (open) {
+        openApp(open.dataset.open);
+        return;
+    }
+
+    const filter = event.target.closest("[data-filter]");
+
+    if (filter) {
+        state.category = filter.dataset.filter;
+        render();
+        return;
+    }
+
+    const navigation = event.target.closest("[data-view]");
+
+    if (navigation) {
+        navigate(
+            navigation.dataset.view,
+            navigation.dataset.category || "All"
+        );
+        return;
+    }
+
+    if (event.target.closest("[data-palette]")) {
+        openPalette();
+    }
+});
+
+/*
+==================================================
+SEARCH
+==================================================
+*/
+
+searchInput.addEventListener("input", event => {
+    state.search = event.target.value.trim();
+
+    if (state.search && state.view === "home") {
+        state.view = "all";
+        state.category = "All";
+    }
+
+    render();
+});
+
+paletteInput.addEventListener("input", event => {
+    state.paletteSearch = event.target.value;
+    state.paletteIndex = 0;
+    renderPalette();
+});
+
+/*
+==================================================
+KEYBOARD SHORTCUTS
+==================================================
+*/
+
+document.addEventListener("keydown", event => {
+
+    if ((event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k") {
+
+        event.preventDefault();
+
+        if (paletteOverlay.classList.contains("visible")) {
+            closePalette();
+        } else {
+            openPalette();
+        }
+
+        return;
+    }
+
+    if (!paletteOverlay.classList.contains("visible")) {
+        return;
+    }
+
+    const matches = paletteMatches();
+
+    if (event.key === "Escape") {
+        closePalette();
+        return;
+    }
+
+    if (event.key === "ArrowDown") {
+        event.preventDefault();
+
+        if (matches.length) {
+            state.paletteIndex =
+                (state.paletteIndex + 1) % matches.length;
+
+            renderPalette();
+        }
+    }
+
+    if (event.key === "ArrowUp") {
+        event.preventDefault();
+
+        if (matches.length) {
+            state.paletteIndex =
+                (state.paletteIndex - 1 + matches.length)
+                % matches.length;
+
+            renderPalette();
+        }
+    }
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+
+        if (matches[state.paletteIndex]) {
+            openApp(matches[state.paletteIndex].id);
+        }
+    }
+});
+
+/*
+==================================================
+BUTTON EVENTS
+==================================================
+*/
+
+document.getElementById("themeButton")
+    .addEventListener("click",toggleTheme);
+
+document.getElementById("themeSidebar")
+    .addEventListener("click",toggleTheme);
+
+document.getElementById("commandSidebar")
+    .addEventListener("click",openPalette);
+
+menuButton.addEventListener("click",() => {
+    const isOpen = sidebar.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded",String(isOpen));
+});
+
+paletteOverlay.addEventListener("click",event => {
+    if (event.target === paletteOverlay) {
+        closePalette();
+    }
+});
+
+/*
+==================================================
+INITIALIZATION
+==================================================
+*/
+
+setTheme(state.dark);
+render();
+
+</script>
 </body>
 </html>

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Sean3D | Official Documentation</title>
+
+<style>
+:root {
+    --background: #080B14;
+    --header: #111827;
+    --panel: #1B2335;
+    --purple: #A855F7;
+    --cyan: #22D3EE;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --border: #334155;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, Arial, sans-serif;
+    line-height: 1.7;
+}
+
+header {
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    padding: 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--purple);
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: var(--cyan);
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+section {
+    margin-bottom: 55px;
+}
+
+h1 {
+    font-size: clamp(36px, 6vw, 65px);
+    line-height: 1.1;
+    margin-bottom: 15px;
+}
+
+h2 {
+    font-size: 30px;
+    color: var(--purple);
+}
+
+h3 {
+    color: var(--cyan);
+}
+
+p {
+    color: var(--muted);
+}
+
+.hero {
+    padding: 45px 0;
+}
+
+.gradient {
+    background: linear-gradient(
+        90deg,
+        var(--purple),
+        var(--cyan)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin: 20px 0;
+}
+
+pre {
+    background: #090D19;
+    color: #DCE8FF;
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+code {
+    font-family: Consolas, monospace;
+}
+
+button,
+.button {
+    background: var(--purple);
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover,
+.button:hover {
+    background: #9333EA;
+}
+
+.preview {
+    background: #05070E;
+    border: 1px solid var(--purple);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.preview iframe {
+    width: 100%;
+    height: 650px;
+    border: 0;
+    display: block;
+}
+
+.preview canvas {
+    display: block;
+    width: 100%;
+    height: 420px;
+    background: #080B14;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.stable {
+    background: #064E3B;
+    color: #6EE7B7;
+}
+
+.experimental {
+    background: #78350F;
+    color: #FCD34D;
+}
+
+.planned {
+    background: #312E81;
+    color: #C4B5FD;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    color: var(--cyan);
+}
+
+.warning {
+    border-left: 4px solid var(--amber);
+    background: #292112;
+    padding: 18px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">◆ Sean<span>3D</span></div>
+
+    <nav>
+        <a href="#introduction">Introduction</a>
+        <a href="#installation">Installation</a>
+        <a href="#preview">Live Preview</a>
+        <a href="#configuration">Configuration</a>
+        <a href="#objects">Objects</a>
+        <a href="#materials">Materials</a>
+        <a href="#environment">Environment</a>
+        <a href="#weather">Weather</a>
+        <a href="#water">Water</a>
+        <a href="#examples">Examples</a>
+        <a href="#reference">API Reference</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero" id="introduction">
+
+    <span class="badge stable">JavaScript Engine</span>
+    <span class="badge experimental">WebGPU Experimental</span>
+
+    <h1>
+        Build Worlds With
+        <span class="gradient">Sean3D</span>
+    </h1>
+
+    <p>
+        Sean3D is a custom JavaScript 3D rendering engine
+        featuring mathematical scene rendering, procedural
+        environments, vegetation, weather, and material systems.
+    </p>
+
+    <p>
+        It uses a custom CPU software rasterizer and an
+        experimental WebGPU rendering backend.
+    </p>
+
+    <p>
+        No Three.js. No WebGL dependency.
+    </p>
+
+    <a class="button" href="#installation">
+        Get Started
+    </a>
+
+</section>
+
+<section id="installation">
+
+<h2>01. Installation</h2>
+
+<p>
+Download the Sean3D JavaScript engine and place it
+inside your website directory.
+</p>
+
+<div class="card">
+
+<h3>Project structure</h3>
+
+<pre><code>my-website/
+│
+├── index.html
+├── preview.html
+├── docs.html
+│
+└── sean3d.js
+</code></pre>
+
+</div>
+
+<h3>Loading the engine</h3>
+
+<pre><code>&lt;script src="./sean3d.js"&gt;&lt;/script&gt;</code></pre>
+
+<p>
+The script should load after the HTML elements expected
+by the current Sean3D preview engine.
+</p>
+
+<div class="warning">
+    <strong>Important:</strong>
+    The current V10 JavaScript expects its preview's
+    canvas, controls, and status elements to exist.
+    Simply inserting the script into an empty page
+    is not sufficient.
+</div>
+
+<h3>Recommended installation</h3>
+
+<p>
+Start with the existing V10 preview HTML and replace
+its embedded engine script with a reference to
+the external JavaScript file.
+</p>
+
+<pre><code>&lt;!-- At the bottom of preview.html --&gt;
+
+&lt;script src="./sean3d.js"&gt;&lt;/script&gt;</code></pre>
+
+<p>
+Keep the preview's existing canvas, settings controls,
+and status elements unchanged.
+</p>
+
+</section>
+
+<section id="preview">
+
+<h2>02. Live Engine Preview</h2>
+
+<p>
+The following embedded preview loads the complete
+Sean3D scene from preview.html.
+</p>
+
+<div class="preview">
+    <iframe
+        src="./preview.html"
+        title="Sean3D Live Preview"
+        loading="lazy">
+    </iframe>
+</div>
+
+<p>
+The preview contains the rendering canvas,
+camera controls, weather settings, material
+controls, and environmental simulation.
+</p>
+
+<h3>Embedding Sean3D on another page</h3>
+
+<pre><code>&lt;iframe
+    src="./preview.html"
+    width="100%"
+    height="650"
+    title="Sean3D"&gt;
+&lt;/iframe&gt;</code></pre>
+
+<p>
+An iframe provides an isolated engine instance
+without conflicting with the documentation page.
+</p>
+
+</section>
+
+<section id="configuration">
+
+<h2>03. Engine Configuration</h2>
+
+<p>
+Sean3D reads configuration options from an HTML
+metadata element.
+</p>
+
+<h3>Complete configuration example</h3>
+
+<pre><code>&lt;meta
+    id="Sean3d"
+    type="options"
+
+    gpu_accelleration="false"
+
+    sky="true"
+
+    hyperrealisticsystems="true"
+
+    season="summer"
+
+    weather="clear"
+
+    clouds="0.5"
+
+    chlorine="0.35"
+
+    dirty_water="0.05"
+&gt;</code></pre>
+
+<p>
+These settings must appear before the engine
+initializes.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Description</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>gpu_accelleration</td>
+<td>Requests the experimental GPU renderer.</td>
+</tr>
+
+<tr>
+<td>sky</td>
+<td>Controls sky rendering preferences.</td>
+</tr>
+
+<tr>
+<td>hyperrealisticsystems</td>
+<td>Advanced rendering configuration.</td>
+</tr>
+
+<tr>
+<td>season</td>
+<td>spring, summer, autumn, winter.</td>
+</tr>
+
+<tr>
+<td>weather</td>
+<td>clear, rain, thunder.</td>
+</tr>
+
+<tr>
+<td>clouds</td>
+<td>Cloud coverage from 0 to 1.</td>
+</tr>
+
+<tr>
+<td>chlorine</td>
+<td>Water coloration parameter from 0 to 1.</td>
+</tr>
+
+<tr>
+<td>dirty_water</td>
+<td>Water dirtiness parameter from 0 to 1.</td>
+</tr>
+</tbody>
+</table>
+
+<div class="warning">
+    WebGPU support is experimental in V10.
+    GPU shader compilation does not guarantee
+    that the rendered scene will display correctly.
+    CPU rendering is the recommended default.
+</div>
+
+</section>
+
+<section id="objects">
+
+<h2>04. Creating 3D Objects</h2>
+
+<p>
+Sean3D exposes its scene-management API through
+the global Sean3D object.
+</p>
+
+<h3>Create a sphere</h3>
+
+<pre><code>const sphere = Sean3D.createNewObjects(
+    "sphere",
+    {
+        position: [0, 1, 0],
+
+        size: 2,
+
+        color: [200, 210, 225],
+
+        metallic: 1.0,
+
+        roughness: 0.1
+    }
+);</code></pre>
+
+<h3>Create a cube</h3>
+
+<pre><code>const cube = Sean3D.createNewObjects(
+    "box",
+    {
+        position: [3, 1, 0],
+
+        size: 2,
+
+        color: [120, 180, 255],
+
+        metallic: 0,
+
+        roughness: 0.8
+    }
+);</code></pre>
+
+<h3>Create a tree</h3>
+
+<pre><code>const tree = Sean3D.createNewObjects(
+    "tree",
+    {
+        position: [5, 0, 4],
+
+        size: 3,
+
+        color: [40, 150, 65]
+    }
+);</code></pre>
+
+<h3>Update an object</h3>
+
+<pre><code>Sean3D.updateObject(sphere, {
+    size: 3,
+
+    metallic: 0.75,
+
+    roughness: 0.2
+});</code></pre>
+
+<h3>Remove an object</h3>
+
+<pre><code>Sean3D.removeObject(cube);</code></pre>
+
+<h3>Object creation buttons</h3>
+
+<div class="card">
+
+<button onclick="createExampleSphere()">
+    Create Sphere
+</button>
+
+<button onclick="createExampleTree()">
+    Create Tree
+</button>
+
+<p id="objectResult">
+    Open the live preview for the running scene.
+</p>
+
+</div>
+
+<p>
+These documentation buttons demonstrate API
+calls. The live renderer runs inside a separate
+iframe, so the commands must be forwarded to it.
+</p>
+
+<script>
+function getPreviewEngine() {
+    const frame = document.querySelector(
+        '#preview iframe'
+    );
+
+    try {
+        return frame.contentWindow.Sean3D || null;
+    } catch (error) {
+        return null;
+    }
+}
+
+function createExampleSphere() {
+    const engine = getPreviewEngine();
+
+    if (!engine) {
+        document.querySelector(
+            '#objectResult'
+        ).textContent =
+            "The preview engine is not available.";
+        return;
+    }
+
+    const id = engine.createNewObjects("sphere", {
+        position: [0, 2, 3],
+        size: 1,
+        color: [190, 220, 255],
+        metallic: 1,
+        roughness: 0.08
+    });
+
+    document.querySelector(
+        '#objectResult'
+    ).textContent = "Created object: " + id;
+}
+
+function createExampleTree() {
+    const engine = getPreviewEngine();
+
+    if (!engine) {
+        document.querySelector(
+            '#objectResult'
+        ).textContent =
+            "The preview engine is not available.";
+        return;
+    }
+
+    const id = engine.createNewObjects("tree", {
+        position: [2, 0, 2],
+        size: 3,
+        color: [50, 160, 70]
+    });
+
+    document.querySelector(
+        '#objectResult'
+    ).textContent = "Created tree: " + id;
+}
+</script>
+
+</section>
+
+<section id="materials">
+
+<h2>05. Materials and Metallic Reflections</h2>
+
+<p>
+Sean3D stores material properties that influence
+the appearance of objects.
+</p>
+
+<h3>Metallicity</h3>
+
+<p>
+Metallicity describes how metallic a surface
+should appear.
+</p>
+
+<pre><code>metallic: 0.0  // Nonmetal
+
+metallic: 0.5  // Intermediate material
+
+metallic: 1.0  // Fully metallic</code></pre>
+
+<h3>Roughness</h3>
+
+<p>
+Roughness influences the width and sharpness
+of specular highlights.
+</p>
+
+<pre><code>roughness: 0.05 // Smooth
+
+roughness: 0.5  // Moderately rough
+
+roughness: 1.0  // Very rough</code></pre>
+
+<h3>Metallic sphere example</h3>
+
+<pre><code>const chrome = Sean3D.createNewObjects(
+    "sphere",
+    {
+        position: [0, 2, 0],
+
+        size: 1.5,
+
+        color: [220, 225, 235],
+
+        metallic: 1,
+
+        roughness: 0.05
+    }
+);</code></pre>
+
+<h3>Matte material example</h3>
+
+<pre><code>const matte = Sean3D.createNewObjects(
+    "sphere",
+    {
+        position: [3, 2, 0],
+
+        size: 1.5,
+
+        color: [180, 70, 60],
+
+        metallic: 0,
+
+        roughness: 0.95
+    }
+);</code></pre>
+
+<div class="warning">
+    Material-specific GPU shading is experimental.
+    CPU and GPU rendering may produce different
+    material appearances.
+</div>
+
+</section>
+
+<section id="environment">
+
+<h2>06. Environmental Simulation</h2>
+
+<p>
+Sean3D includes configurable systems for
+wind, trees, grass, leaves, sky, and time.
+</p>
+
+<h3>Initialize environmental systems</h3>
+
+<pre><code>Sean3D.initSystems({
+    wind: true,
+
+    trees: true,
+
+    grass: true,
+
+    leaves: true,
+
+    sky: true,
+
+    dayNight: true,
+
+    windSpeed: 1.5,
+
+    dayLength: 240
+});</code></pre>
+
+<h3>Wind simulation</h3>
+
+<pre><code>Sean3D.setWind(0.5);</code></pre>
+
+<p>
+Lower values produce gentler vegetation
+movement.
+</p>
+
+<pre><code>Sean3D.setWind(3.0);</code></pre>
+
+<p>
+Higher values increase tree and grass
+movement.
+</p>
+
+<h3>Season simulation</h3>
+
+<pre><code>Sean3D.setSeason("spring");
+
+Sean3D.setSeason("summer");
+
+Sean3D.setSeason("autumn");
+
+Sean3D.setSeason("winter");</code></pre>
+
+<h3>Time of day</h3>
+
+<pre><code>Sean3D.setTime(0.25);</code></pre>
+
+<p>
+Time is represented by a normalized
+day-cycle value.
+</p>
+
+<h3>Procedural sky</h3>
+
+<pre><code>Sean3D.setSkybox("procedural");</code></pre>
+
+<p>
+The procedural sky is designed to follow
+the camera rather than behave like nearby
+physical geometry.
+</p>
+
+</section>
+
+<section id="weather">
+
+<h2>07. Weather Simulation</h2>
+
+<p>
+Sean3D V10 supports clear skies, rain,
+and thunderstorm conditions.
+</p>
+
+<h3>Clear weather</h3>
+
+<pre><code>Sean3D.setWeather("clear");</code></pre>
+
+<h3>Rain</h3>
+
+<pre><code>Sean3D.setWeather("rain");</code></pre>
+
+<h3>Thunderstorm</h3>
+
+<pre><code>Sean3D.setWeather("thunder");</code></pre>
+
+<h3>Wind-driven rain</h3>
+
+<pre><code>Sean3D.setWeather("rain");
+
+Sean3D.setWind(2.5);</code></pre>
+
+<p>
+Rain motion is influenced by gravity and
+the configured wind field.
+</p>
+
+<h3>Weather controller</h3>
+
+<div class="card">
+
+<button onclick="changeWeather('clear')">
+    ☀ Clear
+</button>
+
+<button onclick="changeWeather('rain')">
+    🌧 Rain
+</button>
+
+<button onclick="changeWeather('thunder')">
+    ⚡ Thunder
+</button>
+
+<p id="weatherStatus">
+    Select a weather mode.
+</p>
+
+</div>
+
+<script>
+function changeWeather(mode) {
+    const engine = getPreviewEngine();
+
+    if (!engine) {
+        document.querySelector(
+            '#weatherStatus'
+        ).textContent =
+            "Preview engine unavailable.";
+        return;
+    }
+
+    engine.setWeather(mode);
+
+    document.querySelector(
+        '#weatherStatus'
+    ).textContent =
+        "Weather changed to: " + mode;
+}
+</script>
+
+</section>
+
+<section id="water">
+
+<h2>08. Water Simulation</h2>
+
+<p>
+Water is a configurable object type
+with animated surface waves and
+material properties.
+</p>
+
+<h3>Create water</h3>
+
+<pre><code>const lake = Sean3D.createNewObjects(
+    "water",
+    {
+        position: [0, 0, 0],
+
+        width: 20,
+
+        depth: 15,
+
+        height: 0.1,
+
+        color: [90, 115, 128],
+
+        metallic: 0.2,
+
+        roughness: 0.06
+    }
+);</code></pre>
+
+<h3>Chlorine coloration</h3>
+
+<pre><code>Sean3D.world.chlorine = 0.8;</code></pre>
+
+<p>
+The chlorine parameter changes the
+water coloration used by the renderer.
+</p>
+
+<h3>Water dirtiness</h3>
+
+<pre><code>Sean3D.world.dirtyWater = 0.05;</code></pre>
+
+<p>
+A low dirtiness value represents
+relatively clear water.
+</p>
+
+<pre><code>Sean3D.world.dirtyWater = 0.8;</code></pre>
+
+<p>
+A higher value represents murkier water.
+</p>
+
+<h3>Water and rain</h3>
+
+<pre><code>Sean3D.setWeather("rain");
+
+Sean3D.setWind(1.8);
+
+Sean3D.world.chlorine = 0.3;
+
+Sean3D.world.dirtyWater = 0.1;</code></pre>
+
+<p>
+The renderer includes procedural wave
+motion and splash-ring approximations.
+</p>
+
+</section>
+
+<section id="examples">
+
+<h2>09. Complete Scene Examples</h2>
+
+<h3>Example A: Outdoor environment</h3>
+
+<pre><code>Sean3D.initSystems({
+    wind: true,
+    trees: true,
+    grass: true,
+    leaves: true,
+    sky: true,
+    dayNight: true
+});
+
+Sean3D.setSeason("summer");
+
+Sean3D.setWeather("clear");
+
+Sean3D.setWind(1.2);
+
+Sean3D.setTime(0.3);
+
+Sean3D.createNewObjects("tree", {
+    position: [4, 0, 2],
+    size: 4,
+    color: [45, 150, 65]
+});
+
+Sean3D.createNewObjects("water", {
+    position: [0, -1, 5],
+    width: 10,
+    depth: 8,
+    height: 0.1,
+    color: [85, 115, 135]
+});</code></pre>
+
+<h3>Example B: Autumn storm</h3>
+
+<pre><code>Sean3D.setSeason("autumn");
+
+Sean3D.setWeather("thunder");
+
+Sean3D.setWind(3.0);
+
+Sean3D.setTime(0.7);
+
+Sean3D.world.cloudCoverage = 0.95;</code></pre>
+
+<h3>Example C: Metallic object showcase</h3>
+
+<pre><code>const metalSphere =
+    Sean3D.createNewObjects(
+        "sphere",
+        {
+            position: [0, 1.5, 0],
+            size: 2,
+            color: [210, 220, 230],
+            metallic: 1,
+            roughness: 0.08
+        }
+    );
+
+Sean3D.setWeather("clear");
+
+Sean3D.setTime(0.3);</code></pre>
+
+<h3>Example D: Winter environment</h3>
+
+<pre><code>Sean3D.setSeason("winter");
+
+Sean3D.setWeather("clear");
+
+Sean3D.setWind(0.8);
+
+Sean3D.setTime(0.4);</code></pre>
+
+</section>
+
+<section id="reference">
+
+<h2>10. JavaScript API Reference</h2>
+
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Purpose</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>Sean3D.createNewObjects()</td>
+<td>Create a scene object.</td>
+</tr>
+
+<tr>
+<td>Sean3D.updateObject()</td>
+<td>Update object properties.</td>
+</tr>
+
+<tr>
+<td>Sean3D.removeObject()</td>
+<td>Remove an object.</td>
+</tr>
+
+<tr>
+<td>Sean3D.initSystems()</td>
+<td>Configure environmental systems.</td>
+</tr>
+
+<tr>
+<td>Sean3D.setSeason()</td>
+<td>Change seasonal appearance.</td>
+</tr>
+
+<tr>
+<td>Sean3D.setWeather()</td>
+<td>Change weather conditions.</td>
+</tr>
+
+<tr>
+<td>Sean3D.setWind()</td>
+<td>Change wind strength.</td>
+</tr>
+
+<tr>
+<td>Sean3D.setTime()</td>
+<td>Set the day-cycle position.</td>
+</tr>
+
+<tr>
+<td>Sean3D.setSkybox()</td>
+<td>Configure the skybox.</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Planned multi-canvas API</h3>
+
+<span class="badge planned">Not implemented in V10</span>
+
+<p>
+A future reusable renderer could support
+independent canvases through an API such as:
+</p>
+
+<pre><code>// PROPOSED API - NOT AVAILABLE IN V10
+
+const renderer = Sean3D.createRenderer({
+    canvas: document.querySelector("#scene"),
+    backend: "auto",
+    width: 1280,
+    height: 720
+});
+
+renderer.start();</code></pre>
+
+<p>
+This would allow multiple independent
+rendering instances on a single page.
+</p>
+
+<h3>Proposed multi-canvas layout</h3>
+
+<pre><code>&lt;canvas id="forest"&gt;&lt;/canvas&gt;
+
+&lt;canvas id="city"&gt;&lt;/canvas&gt;
+
+&lt;canvas id="water"&gt;&lt;/canvas&gt;
+
+&lt;!-- Future engine architecture required --&gt;</code></pre>
+
+<p>
+Until that architecture is implemented,
+use separate same-origin preview iframes
+for independent engine instances.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+    <strong>Sean3D</strong>
+    <p>
+        Custom JavaScript 3D Rendering Engine
+    </p>
+    <p>
+        Built with mathematics, procedural simulation,
+        and custom rendering algorithms.
+    </p>
+</footer>
+
+</body>
+</html>

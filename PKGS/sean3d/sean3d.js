@@ -234,7 +234,8 @@ if(world.weather!=='clear'){
   let x=((i*47)%191)/191*15-7.5,z=((i*89)%173)/173*15-7.5;
   const speed=14+((i*13)%17)*.55;
   const wind=systems.wind?engine.wind(t,x,z):0;
-  let travel=(t*speed+i*.67)%7;
+  let phase=(t*speed*.13+i*.067)%1;
+  let travel=7.2*phase*phase; // downward acceleration from gravity
   let y=5.2-travel;
   x+=wind*(5.2-y)/speed*.9;
   if(y<-1.55)continue;
@@ -242,8 +243,8 @@ if(world.weather!=='clear'){
   const length=.13+Math.min(.22,ke*25);
   const dx=wind*.014;
   quad([x-.015,y,z],[x+.015,y,z],[x+dx+.01,y+length,z],[x+dx-.01,y+length,z],[139,184,212]);
-  if(i%12===0){let phase=(t*speed+i*.67)%7;
-   let rr=.06+Math.min(.2,ke*12)+phase*.016;
+  if(i%12===0 && phase>.84){let impactAge=(phase-.84)/.16;
+   let rr=.035+Math.min(.24,ke*14)*impactAge;
    let py=-1.49;
    for(let k=0;k<8;k++){let a=k*Math.PI/4,b=(k+1)*Math.PI/4;
     quad([x+Math.cos(a)*rr,py,z+Math.sin(a)*rr],[x+Math.cos(b)*rr,py,z+Math.sin(b)*rr],[x+Math.cos(b)*(rr+.018),py,z+Math.sin(b)*(rr+.018)],[x+Math.cos(a)*(rr+.018),py,z+Math.sin(a)*(rr+.018)],[150,183,196],'water');
@@ -308,7 +309,7 @@ if(systems.sky){
  disk(norm(V(-Math.cos(phase),-Math.sin(phase),.35)),Math.max(2,Math.round(H*.025)),[207,223,250]);
  if(night>.2)for(let i=0;i<130;i++){let dir=norm(V(Math.sin(i*127.1)*2-1,Math.cos(i*33.1),Math.sin(i*47.7)));let p=project(add(cam.eye,mul(dir,500)),cam);if(p.z>0&&p.x>=0&&p.x<W&&p.y>=0&&p.y<H){let k=(Math.floor(p.y)*W+Math.floor(p.x))*4;d[k]=Math.min(255,d[k]+night*130);d[k+1]=Math.min(255,d[k+1]+night*140);d[k+2]=Math.min(255,d[k+2]+night*160)}}
 }
-build(clock);for(let tri of tris){let n=norm(cross(sub(tri.b,tri.a),sub(tri.c,tri.a)));let center=mul(add(add(tri.a,tri.b),tri.c),1/3);if(dot(n,sub(cam.eye,center))<=0)continue;let diffuse=Math.max(0,dot(n,SUN)),view=norm(sub(cam.eye,center)),half=norm(add(SUN,view)),spec=Math.pow(Math.max(0,dot(n,half)),28);let daylight=systems.dayNight?Math.max(0,Math.sin(world.time*Math.PI*2)):1;let shade=(light.checked?.24+diffuse*.76:1)*(.18+.82*daylight)*(world.weather==='thunder'?.55:world.weather==='rain'?.76:1);let col=tri.color.map(v=>clamp(v*shade+(light.checked?spec*65:0),0,255));let poly=clipNear([tri.a,tri.b,tri.c],cam);for(let i=1;i<poly.length-1;i++)draw(project(poly[0],cam),project(poly[i],cam),project(poly[i+1],cam),col,tri.kind==='water'?.55+.35*world.dirtyWater:1)}ctx.putImageData(img,0,0)}let dragging=false,px=0,py=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;hostCanvas.setPointerCapture(e.pointerId)});hostCanvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;az+=(e.clientX-px)*.008;el=clamp(el+(e.clientY-py)*.006,-1.25,1.25);px=e.clientX;py=e.clientY});canvas.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),5,28)},{passive:false});dom.querySelector('#reset').onclick=()=>{az=.52;el=.32;dist=13;target=[0,0,0]};dom.querySelector('#pause').onclick=()=>{paused=!paused;dom.querySelector('#pause').textContent=paused?'Resume':'Pause'};dom.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k===' '){e.preventDefault();dom.querySelector('#pause').click()}let v=.25;if(k==='w'||k==='arrowup')target[2]-=v;if(k==='s'||k==='arrowdown')target[2]+=v;if(k==='a'||k==='arrowleft')target[0]-=v;if(k==='d'||k==='arrowright')target[0]+=v});res.onchange=resize;resize();function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;if(!paused&&spin.checked){clock+=dt;if(systems.dayNight)world.time=(world.time+dt/world.dayLength)%1;}render();frameCount++;if(now-fpsTime>750){fps=Math.round(frameCount*1000/(now-fpsTime));frameCount=0;fpsTime=now;stats.textContent=`${fps} FPS · ${tris.length.toLocaleString()} triangles · ${W}×${H}`}scheduleFrame(loop)}scheduleFrame(loop)})();
+build(clock);for(let tri of tris){let n=norm(cross(sub(tri.b,tri.a),sub(tri.c,tri.a)));let center=mul(add(add(tri.a,tri.b),tri.c),1/3);if(dot(n,sub(cam.eye,center))<=0)continue;let diffuse=Math.max(0,dot(n,SUN)),view=norm(sub(cam.eye,center)),half=norm(add(SUN,view)),spec=Math.pow(Math.max(0,dot(n,half)),28);let daylight=systems.dayNight?Math.max(0,Math.sin(world.time*Math.PI*2)):1;let shade=(light.checked?.24+diffuse*.76:1)*(.18+.82*daylight)*(world.weather==='thunder'?.55:world.weather==='rain'?.76:1);let col=tri.color.map(v=>clamp(v*shade+(light.checked?spec*65:0),0,255));let poly=clipNear([tri.a,tri.b,tri.c],cam);for(let i=1;i<poly.length-1;i++)draw(project(poly[0],cam),project(poly[i],cam),project(poly[i+1],cam),col,tri.kind==='water'?.55+.35*world.dirtyWater:1)}ctx.putImageData(img,0,0)}let dragging=false,px=0,py=0;canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;az+=(e.clientX-px)*.008;el=clamp(el+(e.clientY-py)*.006,-1.25,1.25);px=e.clientX;py=e.clientY});canvas.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),5,28)},{passive:false});dom.querySelector('#reset').onclick=()=>{az=.52;el=.32;dist=13;target=[0,0,0]};dom.querySelector('#pause').onclick=()=>{paused=!paused;dom.querySelector('#pause').textContent=paused?'Resume':'Pause'};dom.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k===' '){e.preventDefault();dom.querySelector('#pause').click()}let v=.25;if(k==='w'||k==='arrowup')target[2]-=v;if(k==='s'||k==='arrowdown')target[2]+=v;if(k==='a'||k==='arrowleft')target[0]-=v;if(k==='d'||k==='arrowright')target[0]+=v});res.onchange=resize;resize();function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;if(!paused&&spin.checked){clock+=dt;if(systems.dayNight)world.time=(world.time+dt/world.dayLength)%1;}render();frameCount++;if(now-fpsTime>750){fps=Math.round(frameCount*1000/(now-fpsTime));frameCount=0;fpsTime=now;stats.textContent=`${fps} FPS · ${tris.length.toLocaleString()} triangles · ${W}×${H}`}scheduleFrame(loop)}scheduleFrame(loop)})();
 
 };
 /* Sean3D V2: original software engine plus optional native WebGPU raymarcher. No WebGL, Three.js, imports or CDN. */
@@ -321,7 +322,7 @@ const pref=(name,defaultValue)=>{const v=meta?.getAttribute(name);return v===nul
 const wantGPU=new URLSearchParams(location.search).has('gpu') || pref('gpu_accelleration',false);
 const wantSky=pref('sky',true),wantHyper=pref('hyperrealisticsystems',true);
 if(!wantGPU){gpuLabel.textContent='CPU software renderer (visible default)';startSoftware();return;}
-if(!navigator.gpu || !scope.isSecureContext){gpuLabel.textContent='Software CPU (WebGPU unavailable / insecure context)';startSoftware();return;}
+if(!navigator.gpu || !global.isSecureContext){gpuLabel.textContent='Software CPU (WebGPU unavailable / insecure context)';startSoftware();return;}
 let adapter,device;
 try{adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!adapter)throw Error('No adapter');device=await adapter.requestDevice();}
 catch(e){gpuLabel.textContent='Software CPU ('+e.message+')';startSoftware();return;}
@@ -557,11 +558,36 @@ fn shade(ro:vec3f,rd:vec3f,hit:vec2f,secondary:bool)->vec3f {
  let rd=normalize(f+screen.x*right*.92+screen.y*up*.92);
  let hit=trace(ro,rd);var col=shade(ro,rd,hit,false);
  if(p.weather.x>.5){
-  let cell=vec2f(floor((uv.x+p.environment.y*.008*p.options.x)*210.),floor((uv.y+p.options.x*.95)*120.));
-  let h=fract(sin(dot(cell,vec2f(127.1,311.7)))*43758.5);
-  let drop=step(.965,h);
-  let streak=1.-smoothstep(.0,.008,abs(fract(uv.x*210.+p.environment.y*p.options.x*.02)-.5));
-  col=mix(col,vec3f(.56,.7,.81),drop*streak*.65);
+  // Gravity-driven screen-space droplets: speed varies per drop, horizontal drift follows wind.
+  // Impact energy E = 0.5 * mass * velocity^2 controls the size of splash rings.
+  let storm=select(1.,1.55,p.weather.x>1.5);
+  let density=170.*storm;
+  let column=floor(uv.x*density);
+  let seed=fract(sin(column*127.1+13.73)*43758.5453);
+  let speed=(.72+seed*.65)*storm;
+  let mass=.00004*(.65+seed*.7);
+  let energy=.5*mass*pow(speed*22.,2.);
+  let period=.34+seed*.29;
+  let cycle=fract(p.options.x*speed*.8+seed*17.31);
+  let dropY=cycle*1.4-.2;
+  let windShift=p.environment.y*.022*cycle;
+  let xDist=abs(uv.x-(column+seed*.72+.14)/density-windShift);
+  let yDist=uv.y-dropY;
+  let streakLength=.018+min(.075,energy*.75);
+  let streak=(1.-smoothstep(.001,.004,xDist))*step(0.,yDist)*step(yDist,streakLength);
+  col=mix(col,vec3f(.64,.80,.96),clamp(streak*.82,0.,.82));
+  // Secondary staggered rain layer for depth and continuous falling motion.
+  let grid=vec2f(floor((uv.x+p.environment.y*.012*p.options.x)*110.),floor((uv.y-p.options.x*speed*.85)*65.));
+  let scatter=fract(sin(dot(grid,vec2f(127.1,311.7)))*43758.5453);
+  col=mix(col,vec3f(.54,.68,.83),step(.975,scatter)*.24);
+  // Surface impact rings appear when the falling drop reaches the lower image region.
+  let impactAge=fract(cycle-.87);
+  let splashRadius=(.006+min(.023,energy*.22))*impactAge;
+  let splashPos=vec2f((column+seed*.72+.14)/density+p.environment.y*.022, .88);
+  let offset=(uv-splashPos)*vec2f(p.viewport.x/p.viewport.y,1.);
+  let radius=length(offset);
+  let ring=(1.-smoothstep(.001,.003,abs(radius-splashRadius)))*step(.87,cycle)*step(uv.y,.98);
+  col=mix(col,vec3f(.72,.88,.98),ring*.55);
   if(p.weather.x>1.5&&sin(p.options.x*1.83)>.998){col+=vec3f(.65,.68,.78);}
  }if(p.options.w<.5 && hit.x<0.){col=vec3f(.035,.045,.075);}
  col=col/(col+vec3f(1.));col=pow(col,vec3f(1./2.2));
